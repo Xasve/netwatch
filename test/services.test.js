@@ -54,3 +54,7 @@ test('name, category and kind are required', () => {
     'g: kind must be statuspage or probe',
   ]);
 });
+test('X is probed through api.x.com, which has no same-origin CORP header', () => {
+  const x = [...GAMES, ...WEB_SERVICES].find((s) => s.name === 'X (Twitter)');
+  assert.deepEqual([x.kind, x.probeUrl], ['probe', 'https://api.x.com/']);
+});

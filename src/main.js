@@ -5,11 +5,13 @@ import { formatDateTime } from './lib/format.js';
 import { groupBy } from './lib/group-by.js';
 import { SafeHtml } from './lib/html.js';
 import { fetchJson } from './lib/http.js';
+import { readPref, writePref } from './lib/prefs.js';
 import { createRefresher } from './lib/refresher.js';
 import { checkServices } from './core/check-service.js';
 import { filterComponents } from './core/components.js';
 import { tallyLevels } from './core/status.js';
 import { parseSummary } from './core/statuspage.js';
+import { createTranslator, detectLanguage } from './i18n/translate.js';
 import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
 import { renderRegionState, renderTally } from './ui/common.js';
@@ -18,27 +20,75 @@ import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
 import { readViewState, writeViewState } from './ui/view-state.js';
 
 /** @typedef {import('./core/types.js').Service} Service */
+/** @typedef {import('./core/types.js').ServiceResult} ServiceResult */
 /** @typedef {import('./core/types.js').Summary} Summary */
 /** @typedef {import('./core/types.js').Filter} Filter */
 
-/** @type {{filter: Filter, query: string, summary: Summary | null}} */
-const state = { ...readViewState(location.search), summary: null };
+const state = {
+  ...readViewState(location.search),
+  /** @type {Summary | null} */
+  summary: null,
+  cloudflareFailed: false,
+  /** @type {ServiceResult[] | null} */
+  games: null,
+  /** @type {ServiceResult[] | null} */
+  web: null,
+  /** @type {Date | null} */
+  updatedAt: null,
+  refreshing: false,
+};
+
+let lang = detectLanguage({
+  stored: readPref('netwatch.lang'),
+  navigatorLanguages: navigator.languages,
+});
+let t = createTranslator(lang);
+const viewOptions = () => ({ t, locale: lang });
 
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 const search = /** @type {HTMLInputElement} */ (byId('component-search'));
 const refreshButton = byId('refresh-button');
+const languageButton = /** @type {HTMLElement} */ (
+  document.querySelector('[data-action="toggle-language"]')
+);
+
+/** The service regions: which registry fills which grid and tally. */
+const SERVICE_REGIONS = /** @type {const} */ ([
+  { key: 'games', services: GAMES, gridId: 'games-grid', tallyId: 'games-tally' },
+  { key: 'web', services: WEB_SERVICES, gridId: 'web-grid', tallyId: 'web-tally' },
+]);
+
+/**
+ * A selector that finds "the same control" again after a re-render, or `null`.
+ * @param {Element} element
+ */
+function focusKey(element) {
+  const action = element.getAttribute('data-action');
+  return action === null ? null : `[data-action="${CSS.escape(action)}"]`;
+}
 
 /**
  * Writes rendered markup into a region. Only `SafeHtml` is accepted, so a raw string
- * can never reach `innerHTML` by mistake.
+ * can never reach `innerHTML` by mistake. When focus was inside the region, it moves to
+ * the same control in the new markup, or else to `fallback`, never to <body>.
  * @param {string} id
  * @param {SafeHtml} markup
+ * @param {HTMLElement | null} [fallback]
  */
-function setHtml(id, markup) {
+function setHtml(id, markup, fallback = null) {
   if (!(markup instanceof SafeHtml)) throw new TypeError(`#${id}: expected SafeHtml`);
-  byId(id).innerHTML = String(markup);
+  const region = byId(id);
+  const active = document.activeElement;
+  const hadFocus = active !== null && active !== region && region.contains(active);
+  const key = hadFocus ? focusKey(active) : null;
+  region.innerHTML = String(markup);
+  if (!hadFocus) return;
+  const again = key === null ? null : /** @type {HTMLElement | null} */ (region.querySelector(key));
+  (again ?? fallback)?.focus();
 }
+
+const loadingState = () => renderRegionState('loading', t('state.loading'));
 
 function syncFilterControls() {
   for (const button of document.querySelectorAll('[data-filter]')) {
@@ -64,6 +114,35 @@ function selectTab(name) {
   history.replaceState(null, '', '#' + name);
 }
 
+function renderHeaderStatus() {
+  refreshButton.textContent = t(state.refreshing ? 'header.refreshing' : 'header.refresh');
+  byId('last-updated').textContent = state.updatedAt
+    ? t('header.lastUpdated', { time: String(formatDateTime(state.updatedAt, { locale: lang })) })
+    : t('state.loading');
+}
+
+/** Applies the language to <html lang>, every `data-i18n` element and the header. */
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  for (const element of document.querySelectorAll('[data-i18n]')) {
+    element.textContent = t(
+      /** @type {string} */ (/** @type {HTMLElement} */ (element).dataset.i18n),
+    );
+  }
+  for (const element of document.querySelectorAll('[data-i18n-attr]')) {
+    const pairs = /** @type {string} */ (/** @type {HTMLElement} */ (element).dataset.i18nAttr);
+    for (const pair of pairs.split(';')) {
+      const [attribute, key] = pair.split(':');
+      element.setAttribute(attribute.trim(), t(key.trim()));
+    }
+  }
+  const other = lang === 'en' ? 'es' : 'en';
+  languageButton.textContent = other.toUpperCase();
+  languageButton.lang = other;
+  languageButton.setAttribute('aria-label', t('header.switchLanguage'));
+  renderHeaderStatus();
+}
+
 function renderComponents() {
   // While there is no summary, the loading or error state stays on screen.
   if (!state.summary) return;
@@ -71,68 +150,101 @@ function renderComponents() {
     level: state.filter,
     query: state.query,
   });
-  setHtml('cf-components', renderComponentGroups(groupBy(visible, (c) => c.groupName)));
+  setHtml(
+    'cf-components',
+    renderComponentGroups(
+      groupBy(visible, (c) => c.groupName),
+      viewOptions(),
+    ),
+    search,
+  );
+}
+
+function renderCloudflare() {
+  if (state.summary) {
+    setHtml(
+      'cf-overview',
+      renderOverview(state.summary, { statusPageUrl: CLOUDFLARE_STATUS_PAGE, ...viewOptions() }),
+      refreshButton,
+    );
+    renderComponents();
+  } else if (state.cloudflareFailed) {
+    setHtml(
+      'cf-overview',
+      renderRegionState('error', t('cloudflare.error'), {
+        action: { name: 'refresh', label: t('action.retry') },
+      }),
+      refreshButton,
+    );
+    setHtml('cf-components', renderRegionState('error', t('components.error')), search);
+  } else {
+    setHtml('cf-overview', loadingState(), refreshButton);
+    setHtml('cf-components', loadingState(), search);
+  }
+}
+
+/** @param {(typeof SERVICE_REGIONS)[number]} region */
+function renderServiceRegion({ key, services, gridId, tallyId }) {
+  const results = state[key];
+  if (!results) {
+    setHtml(gridId, loadingState());
+    setHtml(tallyId, loadingState());
+    return;
+  }
+  setHtml(gridId, renderServiceGrid(services, results, viewOptions()));
+  setHtml(tallyId, renderTally(tallyLevels(results.map((r) => r.level)), viewOptions()));
+}
+
+/** Re-renders every region from the data already in `state`. Never refetches. */
+function renderAll() {
+  renderCloudflare();
+  for (const region of SERVICE_REGIONS) renderServiceRegion(region);
 }
 
 async function loadCloudflare() {
   try {
     state.summary = parseSummary(await fetchJson(CLOUDFLARE_SUMMARY_URL));
+    state.cloudflareFailed = false;
   } catch {
     state.summary = null;
-    setHtml(
-      'cf-overview',
-      renderRegionState(
-        'error',
-        'Could not load Cloudflare status. NetWatch retries every 2 minutes.',
-        { action: { name: 'refresh', label: 'Try again now' } },
-      ),
-    );
-    setHtml(
-      'cf-components',
-      renderRegionState(
-        'error',
-        'Component list unavailable. It returns when Cloudflare status loads.',
-      ),
-    );
-    return;
+    state.cloudflareFailed = true;
   }
-  setHtml('cf-overview', renderOverview(state.summary, { statusPageUrl: CLOUDFLARE_STATUS_PAGE }));
-  renderComponents();
+  renderCloudflare();
 }
 
-/**
- * @param {Service[]} services
- * @param {string} gridId
- * @param {string} tallyId
- */
-async function loadServices(services, gridId, tallyId) {
-  const results = await checkServices(services);
-  setHtml(gridId, renderServiceGrid(services, results));
-  setHtml(tallyId, renderTally(tallyLevels(results.map((r) => r.level))));
+/** @param {(typeof SERVICE_REGIONS)[number]} region */
+async function loadServiceRegion(region) {
+  state[region.key] = await checkServices([...region.services]);
+  renderServiceRegion(region);
+}
+
+/** @param {boolean} busy */
+function setBusy(busy) {
+  for (const button of document.querySelectorAll('[data-action="refresh"]')) {
+    if (busy) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+  }
 }
 
 const refresh = createRefresher(async () => {
   // Never set `disabled`: disabling a focused button drops keyboard focus.
-  for (const button of document.querySelectorAll('[data-action="refresh"]')) {
-    button.setAttribute('aria-busy', 'true');
-  }
-  refreshButton.textContent = 'Refreshing…';
+  state.refreshing = true;
+  setBusy(true);
+  renderHeaderStatus();
   try {
     const outcomes = await Promise.allSettled([
       loadCloudflare(),
-      loadServices(GAMES, 'games-grid', 'games-tally'),
-      loadServices(WEB_SERVICES, 'web-grid', 'web-tally'),
+      ...SERVICE_REGIONS.map(loadServiceRegion),
     ]);
     // The loaders handle network failures themselves; anything left is a bug worth seeing.
     for (const outcome of outcomes) {
       if (outcome.status === 'rejected') console.error(outcome.reason);
     }
-    byId('last-updated').textContent = `Updated ${formatDateTime(new Date())}`;
+    state.updatedAt = new Date();
   } finally {
-    for (const button of document.querySelectorAll('[data-action="refresh"]')) {
-      button.removeAttribute('aria-busy');
-    }
-    refreshButton.textContent = 'Refresh';
+    state.refreshing = false;
+    setBusy(false);
+    renderHeaderStatus();
   }
 });
 
@@ -143,6 +255,16 @@ function clearFilters() {
   syncFilterControls();
   syncUrl();
   renderComponents();
+  // The "Show all components" button is gone now; keep the visitor near the search.
+  search.focus();
+}
+
+function toggleLanguage() {
+  lang = lang === 'en' ? 'es' : 'en';
+  t = createTranslator(lang);
+  writePref('netwatch.lang', lang);
+  applyStaticText();
+  renderAll();
 }
 
 document.addEventListener('click', (event) => {
@@ -155,6 +277,10 @@ document.addEventListener('click', (event) => {
   }
   if (target.closest('[data-action="clear-filters"]')) {
     clearFilters();
+    return;
+  }
+  if (target.closest('[data-action="toggle-language"]')) {
+    toggleLanguage();
     return;
   }
   const filterButton = /** @type {HTMLElement | null} */ (target.closest('[data-filter]'));
@@ -192,18 +318,10 @@ document.addEventListener('keydown', (event) => {
 
 window.addEventListener('hashchange', () => selectTab(tabFromHash(location.hash)));
 
-for (const id of [
-  'cf-overview',
-  'cf-components',
-  'games-tally',
-  'games-grid',
-  'web-tally',
-  'web-grid',
-]) {
-  setHtml(id, renderRegionState('loading', 'Loading…'));
-}
+applyStaticText();
 syncFilterControls();
 search.value = state.query;
+renderAll();
 selectTab(tabFromHash(location.hash));
 refresh();
 setInterval(refresh, REFRESH_INTERVAL_MS);

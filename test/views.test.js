@@ -5,6 +5,7 @@ import { parseSummary } from '../src/core/statuspage.js';
 import { renderRegionState, renderTally } from '../src/ui/common.js';
 import { renderOverview, renderComponentGroups } from '../src/ui/cloudflare-view.js';
 import { renderServiceCard, renderServiceGrid } from '../src/ui/services-view.js';
+import { createTranslator } from '../src/i18n/translate.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/summary.json', import.meta.url), 'utf8'),
@@ -152,4 +153,35 @@ test('rendered copy has no em or en dashes', () => {
     renderTally({ operational: 0, degraded: 0, outage: 0, maintenance: 0, unverified: 0 }),
   ].map(s);
   for (const out of outs) assert.ok(!/[–—]/.test(out), out);
+});
+test('renderers speak Spanish when given a Spanish translator', () => {
+  const t = createTranslator('es');
+  assert.match(
+    s(renderOverview(parseSummary(fixture), { ...opts, t, locale: 'es' })),
+    /Incidentes activos \(2\)/,
+  );
+  assert.match(
+    s(
+      renderServiceCard(
+        svc,
+        { level: 'reachable', label: 'Reachable', detail: 'x', detailKey: 'detail.probeReachable' },
+        { t },
+      ),
+    ),
+    /Sin API de estado pública\. El sitio responde\./,
+  );
+  assert.match(
+    s(
+      renderTally({ operational: 1, degraded: 0, outage: 0, maintenance: 0, unverified: 0 }, { t }),
+    ),
+    /Operativo/,
+  );
+});
+test('category headings are translated, and an unknown category shows its own name', () => {
+  const t = createTranslator('es');
+  const out = s(
+    renderServiceGrid([svc, { ...svc, id: 'sp', category: 'Music' }], [unknown, unknown], { t }),
+  );
+  assert.match(out, /<h3[^>]*>Entretenimiento<\/h3>/);
+  assert.match(out, /<h3[^>]*>Music<\/h3>/);
 });

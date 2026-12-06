@@ -1,4 +1,4 @@
-import { fetchJson, probe } from '../lib/http.js';
+import { fetchJson, HttpError, probe } from '../lib/http.js';
 import { parseStatus } from './statuspage.js';
 import { LEVEL_LABELS } from './status.js';
 
@@ -6,26 +6,46 @@ import { LEVEL_LABELS } from './status.js';
 /** @typedef {import('./types.js').ServiceResult} ServiceResult */
 /** @typedef {import('../lib/http.js').RequestDeps} RequestDeps */
 
-/** @type {Readonly<ServiceResult>} */
+// Fixed-text results carry a `detailKey` so the UI can show them in the visitor's
+// language; `detail` stays in English for anything that does not translate.
+
+/** The API answered, but not with something usable: an HTTP error, non-JSON or an unknown indicator. */
 const API_FAILED = Object.freeze({
-  level: 'unknown',
+  level: /** @type {const} */ ('unknown'),
   label: LEVEL_LABELS.unknown,
   detail: 'Status API gave no usable answer.',
+  detailKey: 'detail.statuspageFailed',
 });
 
-/** @type {Readonly<ServiceResult>} */
+/** The request itself failed: network error, CORS or timeout. */
+const API_UNREACHABLE = Object.freeze({
+  level: /** @type {const} */ ('unknown'),
+  label: LEVEL_LABELS.unknown,
+  detail: 'Could not reach the status API.',
+  detailKey: 'detail.statuspageUnreachable',
+});
+
 const PROBE_SETTLED = Object.freeze({
-  level: 'reachable',
+  level: /** @type {const} */ ('reachable'),
   label: LEVEL_LABELS.reachable,
   detail: 'No public status API. The site responds.',
+  detailKey: 'detail.probeReachable',
 });
 
-/** @type {Readonly<ServiceResult>} */
 const PROBE_FAILED = Object.freeze({
-  level: 'unknown',
+  level: /** @type {const} */ ('unknown'),
   label: LEVEL_LABELS.unknown,
   detail: 'Could not reach the site from this browser.',
+  detailKey: 'detail.probeUnreachable',
 });
+
+/**
+ * An answer that arrived but was unusable (`HttpError`, or a body that is not JSON)
+ * versus a request that never got an answer.
+ * @param {unknown} error
+ */
+const gotAnswer = (error) =>
+  error instanceof HttpError || (error instanceof Error && error.name === 'SyntaxError');
 
 /**
  * Checks one service. A probe can only ever say `reachable` or `unknown`, never
@@ -40,16 +60,16 @@ export async function checkService(service, deps = {}) {
       ? PROBE_SETTLED
       : PROBE_FAILED;
   }
+  let json;
   try {
-    const { level, description } = parseStatus(
-      await fetchJson(/** @type {string} */ (service.api), deps),
-    );
-    // JSON that parses but carries no known indicator is not a usable answer either.
-    if (level === 'unknown') return API_FAILED;
-    return { level, label: LEVEL_LABELS[level], detail: description || LEVEL_LABELS[level] };
-  } catch {
-    return API_FAILED;
+    json = await fetchJson(/** @type {string} */ (service.api), deps);
+  } catch (error) {
+    return gotAnswer(error) ? API_FAILED : API_UNREACHABLE;
   }
+  const { level, description } = parseStatus(json);
+  // JSON that parses but carries no known indicator is not a usable answer either.
+  if (level === 'unknown') return API_FAILED;
+  return { level, label: LEVEL_LABELS[level], detail: description || LEVEL_LABELS[level] };
 }
 
 /**

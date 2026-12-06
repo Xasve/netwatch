@@ -4,8 +4,9 @@
 // - kind 'statuspage': `api` is the service's Statuspage `/api/v2/status.json` URL.
 // - kind 'probe': there is no public status API, so NetWatch only checks that `probeUrl`
 //   answers. Such a service shows "Reachable" at best, never "Operational".
-// - `link` is where the card sends people. Set `linkLabel: 'Official site'` when it is
-//   the service's homepage rather than a status page.
+// - `link` is where the card sends people. When it is the service's homepage rather
+//   than a status page, set `linkLabel: 'link.officialSite'` (a message key in
+//   src/i18n/messages.js; the default is 'link.statusPage').
 
 /** @type {Service[]} */
 export const GAMES = [
@@ -93,7 +94,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://www.youtube.com',
     link: 'https://www.youtube.com',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   {
     id: 'google-drive',
@@ -111,7 +112,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://www.facebook.com',
     link: 'https://www.facebook.com',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   {
     id: 'instagram',
@@ -120,7 +121,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://www.instagram.com',
     link: 'https://www.instagram.com',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   {
     id: 'whatsapp',
@@ -129,7 +130,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://web.whatsapp.com',
     link: 'https://web.whatsapp.com',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   // Microsoft
   {
@@ -205,7 +206,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://www.tiktok.com',
     link: 'https://www.tiktok.com',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   // Communication
   {
@@ -215,7 +216,7 @@ export const WEB_SERVICES = [
     kind: 'probe',
     probeUrl: 'https://web.telegram.org',
     link: 'https://web.telegram.org',
-    linkLabel: 'Official site',
+    linkLabel: 'link.officialSite',
   },
   {
     id: 'discord',
@@ -230,7 +231,8 @@ export const WEB_SERVICES = [
     name: 'X (Twitter)',
     category: 'Communication',
     kind: 'probe',
-    probeUrl: 'https://x.com',
+    // x.com sends `Cross-Origin-Resource-Policy: same-origin`, which blocks the no-cors probe; api.x.com does not.
+    probeUrl: 'https://api.x.com/',
     link: 'https://help.x.com/en/using-x/x-is-down',
   },
   // Cloud

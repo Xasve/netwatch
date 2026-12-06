@@ -36,6 +36,15 @@
       </div>
       <div class="header-actions">
         <p id="last-updated" class="last-updated" aria-live="polite">Loading…</p>
+        <button
+          type="button"
+          class="button"
+          data-action="toggle-language"
+          aria-label="Cambiar a español"
+          lang="es"
+        >
+          ES
+        </button>
         <button type="button" id="refresh-button" class="button" data-action="refresh">
           Refresh
         </button>
@@ -47,7 +56,12 @@
     </noscript>
 
     <main>
-      <div class="tabs" role="tablist" aria-label="Status sources">
+      <div
+        class="tabs"
+        role="tablist"
+        aria-label="Status sources"
+        data-i18n-attr="aria-label:tabs.label"
+      >
         <button
           type="button"
           class="tab"
@@ -56,6 +70,7 @@
           aria-controls="panel-cloudflare"
           aria-selected="true"
           data-tab="cloudflare"
+          data-i18n="tabs.cloudflare"
         >
           Cloudflare
         </button>
@@ -68,6 +83,7 @@
           aria-selected="false"
           tabindex="-1"
           data-tab="games"
+          data-i18n="tabs.games"
         >
           Games
         </button>
@@ -80,6 +96,7 @@
           aria-selected="false"
           tabindex="-1"
           data-tab="web"
+          data-i18n="tabs.web"
         >
           Web services
         </button>
@@ -92,26 +109,63 @@
         aria-labelledby="tab-cloudflare"
         tabindex="0"
       >
-        <h2 class="visually-hidden">Cloudflare status</h2>
+        <h2 class="visually-hidden" data-i18n="panel.cloudflare">Cloudflare status</h2>
         <div id="cf-overview"></div>
         <div class="toolbar">
-          <div class="filters" role="group" aria-label="Filter components by status">
-            <button type="button" class="filter" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="filter" data-filter="outage" aria-pressed="false">
+          <div
+            class="filters"
+            role="group"
+            aria-label="Filter components by status"
+            data-i18n-attr="aria-label:filters.label"
+          >
+            <button
+              type="button"
+              class="filter"
+              data-filter="all"
+              aria-pressed="true"
+              data-i18n="filters.all"
+            >
+              All
+            </button>
+            <button
+              type="button"
+              class="filter"
+              data-filter="outage"
+              aria-pressed="false"
+              data-i18n="level.outage"
+            >
               Outage
             </button>
-            <button type="button" class="filter" data-filter="degraded" aria-pressed="false">
+            <button
+              type="button"
+              class="filter"
+              data-filter="degraded"
+              aria-pressed="false"
+              data-i18n="level.degraded"
+            >
               Degraded
             </button>
-            <button type="button" class="filter" data-filter="maintenance" aria-pressed="false">
+            <button
+              type="button"
+              class="filter"
+              data-filter="maintenance"
+              aria-pressed="false"
+              data-i18n="level.maintenance"
+            >
               Maintenance
             </button>
-            <button type="button" class="filter" data-filter="operational" aria-pressed="false">
+            <button
+              type="button"
+              class="filter"
+              data-filter="operational"
+              aria-pressed="false"
+              data-i18n="level.operational"
+            >
               Operational
             </button>
           </div>
           <div class="search">
-            <label for="component-search">Search components</label>
+            <label for="component-search" data-i18n="search.label">Search components</label>
             <input id="component-search" type="search" autocomplete="off" spellcheck="false" />
           </div>
         </div>
@@ -126,7 +180,7 @@
         tabindex="0"
         hidden
       >
-        <h2 class="visually-hidden">Game status</h2>
+        <h2 class="visually-hidden" data-i18n="panel.games">Game status</h2>
         <div id="games-tally"></div>
         <div id="games-grid"></div>
       </div>
@@ -139,17 +193,23 @@
         tabindex="0"
         hidden
       >
-        <h2 class="visually-hidden">Web service status</h2>
+        <h2 class="visually-hidden" data-i18n="panel.web">Web service status</h2>
         <div id="web-tally"></div>
         <div id="web-grid"></div>
       </div>
     </main>
 
     <footer class="footer">
-      <p>Refreshes automatically every 2 minutes.</p>
-      <p>Services without a public status API are only checked for reachability.</p>
+      <p data-i18n="footer.refresh">Refreshes automatically every 2 minutes.</p>
+      <p data-i18n="footer.reachability">
+        Services without a public status API are only checked for reachability.
+      </p>
       <p>
-        <a href="https://github.com/Xasve/netwatch" target="_blank" rel="noopener noreferrer"
+        <a
+          href="https://github.com/Xasve/netwatch"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="footer.source"
           >Source code on GitHub</a
         >
       </p>

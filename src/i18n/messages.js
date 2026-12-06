@@ -1,0 +1,141 @@
+/** Supported UI languages. English is the default and the fallback. */
+export const LANGUAGES = Object.freeze(['en', 'es']);
+
+// Both dictionaries must have exactly the same keys and the same `{placeholders}`;
+// test/i18n.test.js checks it. Copy is sentence case, with no em or en dashes.
+
+/** @type {Record<string, string>} */
+const en = {
+  'level.operational': 'Operational',
+  'level.degraded': 'Degraded',
+  'level.outage': 'Outage',
+  'level.maintenance': 'Maintenance',
+  'level.reachable': 'Reachable',
+  'level.unknown': 'Unknown',
+  'tally.unverified': 'Not verified',
+
+  'category.AI': 'AI',
+  'category.Cloud': 'Cloud',
+  'category.Communication': 'Communication',
+  'category.Entertainment': 'Entertainment',
+  'category.Gaming': 'Gaming',
+  'category.Google': 'Google',
+  'category.Meta': 'Meta',
+  'category.Microsoft': 'Microsoft',
+
+  'header.refresh': 'Refresh',
+  'header.refreshing': 'Refreshing…',
+  'header.lastUpdated': 'Updated {time}',
+  'header.switchLanguage': 'Cambiar a español',
+
+  'tabs.label': 'Status sources',
+  'tabs.cloudflare': 'Cloudflare',
+  'tabs.games': 'Games',
+  'tabs.web': 'Web services',
+  'panel.cloudflare': 'Cloudflare status',
+  'panel.games': 'Game status',
+  'panel.web': 'Web service status',
+
+  'filters.label': 'Filter components by status',
+  'filters.all': 'All',
+  'search.label': 'Search components',
+
+  'state.loading': 'Loading…',
+  'action.retry': 'Try again now',
+  'cloudflare.error': 'Could not load Cloudflare status. NetWatch retries every 2 minutes.',
+  'components.error': 'Component list unavailable. It returns when Cloudflare status loads.',
+  'components.empty': 'No components match this filter and search.',
+  'components.showAll': 'Show all components',
+  'services.empty': 'No services configured.',
+
+  'overview.monitoring': 'Monitoring {n} components',
+  'overview.incidents': 'Active incidents ({n})',
+  'overview.noIncidents': 'No active incidents.',
+  'overview.maintenance': 'Scheduled maintenance ({n})',
+  'overview.noMaintenance': 'No scheduled maintenance.',
+  'overview.moreMaintenance': '{n} more on the official status page',
+  'time.updated': 'Updated {time}',
+
+  'link.statusPage': 'Official status page',
+  'link.officialSite': 'Official site',
+
+  'detail.statuspageFailed': 'Status API gave no usable answer.',
+  'detail.statuspageUnreachable': 'Could not reach the status API.',
+  'detail.probeReachable': 'No public status API. The site responds.',
+  'detail.probeUnreachable': 'Could not reach the site from this browser.',
+
+  'footer.refresh': 'Refreshes automatically every 2 minutes.',
+  'footer.reachability': 'Services without a public status API are only checked for reachability.',
+  'footer.source': 'Source code on GitHub',
+};
+
+/** @type {Record<string, string>} */
+const es = {
+  'level.operational': 'Operativo',
+  'level.degraded': 'Degradado',
+  'level.outage': 'Caída',
+  'level.maintenance': 'Mantenimiento',
+  'level.reachable': 'Accesible',
+  'level.unknown': 'Desconocido',
+  'tally.unverified': 'Sin verificar',
+
+  'category.AI': 'IA',
+  'category.Cloud': 'Nube',
+  'category.Communication': 'Comunicación',
+  'category.Entertainment': 'Entretenimiento',
+  'category.Gaming': 'Juegos',
+  'category.Google': 'Google',
+  'category.Meta': 'Meta',
+  'category.Microsoft': 'Microsoft',
+
+  'header.refresh': 'Actualizar',
+  'header.refreshing': 'Actualizando…',
+  'header.lastUpdated': 'Actualizado {time}',
+  'header.switchLanguage': 'Switch to English',
+
+  'tabs.label': 'Fuentes de estado',
+  'tabs.cloudflare': 'Cloudflare',
+  'tabs.games': 'Juegos',
+  'tabs.web': 'Servicios web',
+  'panel.cloudflare': 'Estado de Cloudflare',
+  'panel.games': 'Estado de los juegos',
+  'panel.web': 'Estado de los servicios web',
+
+  'filters.label': 'Filtrar componentes por estado',
+  'filters.all': 'Todos',
+  'search.label': 'Buscar componentes',
+
+  'state.loading': 'Cargando…',
+  'action.retry': 'Reintentar ahora',
+  'cloudflare.error':
+    'No se pudo cargar el estado de Cloudflare. NetWatch lo reintenta cada 2 minutos.',
+  'components.error':
+    'La lista de componentes no está disponible. Volverá cuando cargue el estado de Cloudflare.',
+  'components.empty': 'Ningún componente coincide con este filtro y esta búsqueda.',
+  'components.showAll': 'Mostrar todos los componentes',
+  'services.empty': 'No hay servicios configurados.',
+
+  'overview.monitoring': 'Monitoreando {n} componentes',
+  'overview.incidents': 'Incidentes activos ({n})',
+  'overview.noIncidents': 'No hay incidentes activos.',
+  'overview.maintenance': 'Mantenimiento programado ({n})',
+  'overview.noMaintenance': 'No hay mantenimiento programado.',
+  'overview.moreMaintenance': '{n} más en la página de estado oficial',
+  'time.updated': 'Actualizado {time}',
+
+  'link.statusPage': 'Página de estado oficial',
+  'link.officialSite': 'Sitio oficial',
+
+  'detail.statuspageFailed': 'La API de estado no dio una respuesta útil.',
+  'detail.statuspageUnreachable': 'No se pudo contactar la API de estado.',
+  'detail.probeReachable': 'Sin API de estado pública. El sitio responde.',
+  'detail.probeUnreachable': 'No se pudo contactar el sitio desde este navegador.',
+
+  'footer.refresh': 'Se actualiza automáticamente cada 2 minutos.',
+  'footer.reachability':
+    'De los servicios sin API de estado pública solo se comprueba que respondan.',
+  'footer.source': 'Código fuente en GitHub',
+};
+
+/** @type {Readonly<{en: Record<string, string>, es: Record<string, string>}>} */
+export const MESSAGES = Object.freeze({ en: Object.freeze(en), es: Object.freeze(es) });

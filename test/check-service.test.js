@@ -37,19 +37,27 @@ test('statuspage service with HTTP 500 is unknown', async () => {
     level: 'unknown',
     label: 'Unknown',
     detail: 'Status API gave no usable answer.',
+    detailKey: 'detail.statuspageFailed',
   });
 });
 test('statuspage service returning HTML is unknown', async () => {
-  assert.equal((await checkService(sp, { fetchImpl: reply('<html>') })).level, 'unknown');
+  const result = await checkService(sp, { fetchImpl: reply('<html>') });
+  assert.deepEqual([result.level, result.detailKey], ['unknown', 'detail.statuspageFailed']);
 });
 test('statuspage service that hangs is unknown after the timeout', async () => {
-  assert.equal((await checkService(sp, { fetchImpl: hanging, timeoutMs: 20 })).level, 'unknown');
+  assert.deepEqual(await checkService(sp, { fetchImpl: hanging, timeoutMs: 20 }), {
+    level: 'unknown',
+    label: 'Unknown',
+    detail: 'Could not reach the status API.',
+    detailKey: 'detail.statuspageUnreachable',
+  });
 });
 test('probe service whose site responds is reachable, never operational', async () => {
   assert.deepEqual(await checkService(pr, { fetchImpl: async () => new Response(null) }), {
     level: 'reachable',
     label: 'Reachable',
     detail: 'No public status API. The site responds.',
+    detailKey: 'detail.probeReachable',
   });
 });
 test('probe service that fails is unknown', async () => {
@@ -59,7 +67,12 @@ test('probe service that fails is unknown', async () => {
         throw new TypeError('x');
       },
     }),
-    { level: 'unknown', label: 'Unknown', detail: 'Could not reach the site from this browser.' },
+    {
+      level: 'unknown',
+      label: 'Unknown',
+      detail: 'Could not reach the site from this browser.',
+      detailKey: 'detail.probeUnreachable',
+    },
   );
 });
 test('checkServices keeps input order even when one service hangs', async () => {
@@ -76,6 +89,7 @@ test('statuspage service returning JSON without a known indicator is unknown', a
       level: 'unknown',
       label: 'Unknown',
       detail: 'Status API gave no usable answer.',
+      detailKey: 'detail.statuspageFailed',
     });
   }
 });
@@ -84,4 +98,15 @@ test('statuspage service without a description shows the level label as detail',
     await checkService(sp, { fetchImpl: reply({ status: { indicator: 'none' } }) }),
     { level: 'operational', label: 'Operational', detail: 'Operational' },
   );
+});
+test('statuspage service whose request fails outright cannot reach the API', async () => {
+  const offline = async () => {
+    throw new TypeError('Failed to fetch');
+  };
+  assert.deepEqual(await checkService(sp, { fetchImpl: offline }), {
+    level: 'unknown',
+    label: 'Unknown',
+    detail: 'Could not reach the status API.',
+    detailKey: 'detail.statuspageUnreachable',
+  });
 });

@@ -1,14 +1,35 @@
 import { html } from '../lib/html.js';
 import { formatDateTime } from '../lib/format.js';
-import { LEVEL_LABELS } from '../core/status.js';
+import { createTranslator } from '../i18n/translate.js';
 
 /** @typedef {import('../core/types.js').Level} Level */
 /** @typedef {import('../core/types.js').LevelTally} LevelTally */
 /** @typedef {import('../lib/html.js').SafeHtml} SafeHtml */
+/** @typedef {import('../i18n/translate.js').Translate} Translate */
 /** @typedef {{locale?: string, timeZone?: string}} DateOptions */
+/** @typedef {{t?: Translate}} TranslateOptions */
+
+/** The translator renderers use when none is given. */
+export const defaultTranslate = createTranslator('en');
+
+/**
+ * Translates a message whose placeholders hold markup, such as a `<time>` element.
+ * The message text is escaped; `SafeHtml` params go in as they are.
+ * @param {Translate} t
+ * @param {string} key
+ * @param {Record<string, unknown>} params
+ * @returns {SafeHtml}
+ */
+export function translateHtml(t, key, params) {
+  const parts = t(key).split(/\{(\w+)\}/);
+  return html`${parts.map((part, i) =>
+    i % 2 === 1 && Object.hasOwn(params, part) ? params[part] : i % 2 === 1 ? `{${part}}` : part,
+  )}`;
+}
 
 /**
  * A loading, empty or error message for a data region. Only errors use `role="alert"`.
+ * The caller passes text that is already translated.
  * @param {'loading' | 'empty' | 'error'} state
  * @param {string} message
  * @param {{action?: {name: string, label: string}}} [opts]
@@ -24,30 +45,32 @@ export function renderRegionState(state, message, { action } = {}) {
 /**
  * The level as a word. Colour is added by CSS through `data-level`, never on its own.
  * @param {Level} level
+ * @param {TranslateOptions} [opts]
  * @returns {SafeHtml}
  */
-export function renderLevelBadge(level) {
-  return html`<span class="badge" data-level="${level}">${LEVEL_LABELS[level]}</span>`;
+export function renderLevelBadge(level, { t = defaultTranslate } = {}) {
+  return html`<span class="badge" data-level="${level}">${t(`level.${level}`)}</span>`;
 }
 
-/** Tally rows in display order: [tally key, label, data-level]. */
+/** Tally rows in display order: [tally key, message key, data-level]. */
 const TALLY_ROWS = [
-  ['operational', 'Operational', 'operational'],
-  ['degraded', 'Degraded', 'degraded'],
-  ['outage', 'Outage', 'outage'],
-  ['maintenance', 'Maintenance', 'maintenance'],
-  ['unverified', 'Not verified', 'unknown'],
+  ['operational', 'level.operational', 'operational'],
+  ['degraded', 'level.degraded', 'degraded'],
+  ['outage', 'level.outage', 'outage'],
+  ['maintenance', 'level.maintenance', 'maintenance'],
+  ['unverified', 'tally.unverified', 'unknown'],
 ];
 
 /**
  * Counts per level, with "Not verified" last.
  * @param {LevelTally} tally
+ * @param {TranslateOptions} [opts]
  * @returns {SafeHtml}
  */
-export function renderTally(tally) {
+export function renderTally(tally, { t = defaultTranslate } = {}) {
   return html`<dl class="tally">${TALLY_ROWS.map(
     ([key, label, level]) =>
-      html`<div class="tally-item"><dt>${label}</dt><dd data-level="${level}">${tally[/** @type {keyof LevelTally} */ (key)]}</dd></div>`,
+      html`<div class="tally-item"><dt>${t(label)}</dt><dd data-level="${level}">${tally[/** @type {keyof LevelTally} */ (key)]}</dd></div>`,
   )}</dl>`;
 }
 
