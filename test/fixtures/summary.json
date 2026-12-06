@@ -1,0 +1,42 @@
+{
+  "status": { "indicator": "minor", "description": "Minor Service Outage" },
+  "components": [
+    { "id": "g1", "name": "Asia", "group": true, "status": "partial_outage" },
+    {
+      "id": "c1",
+      "name": "Tokyo, Japan - (NRT)",
+      "group_id": "g1",
+      "status": "operational",
+      "updated_at": "2026-12-06T15:30:00Z"
+    },
+    {
+      "id": "c2",
+      "name": "Singapore - (SIN)",
+      "group_id": "g1",
+      "status": "partial_outage",
+      "updated_at": "garbage"
+    },
+    { "id": "c3", "name": "API", "group_id": null, "status": "major_outage" },
+    { "id": "c4", "name": "Dashboard", "status": "under_maintenance" },
+    { "id": "c5", "name": "Orphan", "group_id": "x9", "status": "degraded_performance" },
+    { "id": "c6", "name": "Odd", "status": "banana" },
+    { "id": "c7", "status": "operational" }
+  ],
+  "incidents": [
+    {
+      "name": "<script>alert(1)</script>",
+      "status": "investigating",
+      "updated_at": "2026-12-06T15:30:00Z",
+      "incident_updates": [{ "body": "Newest" }, { "body": "Older" }]
+    },
+    { "name": "Quiet", "status": "monitoring", "incident_updates": [] }
+  ],
+  "scheduled_maintenances": [
+    { "name": "M1", "scheduled_for": "2026-12-07T02:00:00Z" },
+    { "name": "M2" },
+    { "name": "M3" },
+    { "name": "M4" },
+    { "name": "M5" },
+    { "name": "M6" }
+  ]
+}
