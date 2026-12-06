@@ -70,3 +70,18 @@ test('checkServices keeps input order even when one service hangs', async () => 
     ['unknown', 'reachable'],
   );
 });
+test('statuspage service returning JSON without a known indicator is unknown', async () => {
+  for (const body of [{}, { status: { indicator: 'banana', description: 'x' } }]) {
+    assert.deepEqual(await checkService(sp, { fetchImpl: reply(body) }), {
+      level: 'unknown',
+      label: 'Unknown',
+      detail: 'Status API gave no usable answer.',
+    });
+  }
+});
+test('statuspage service without a description shows the level label as detail', async () => {
+  assert.deepEqual(
+    await checkService(sp, { fetchImpl: reply({ status: { indicator: 'none' } }) }),
+    { level: 'operational', label: 'Operational', detail: 'Operational' },
+  );
+});
