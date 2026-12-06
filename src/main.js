@@ -3,18 +3,21 @@
 import { CLOUDFLARE_STATUS_PAGE, CLOUDFLARE_SUMMARY_URL, REFRESH_INTERVAL_MS } from './config.js';
 import { formatDateTime } from './lib/format.js';
 import { groupBy } from './lib/group-by.js';
-import { SafeHtml, raw } from './lib/html.js';
+import { SafeHtml, html, raw } from './lib/html.js';
 import { fetchJson } from './lib/http.js';
 import { readPref, writePref } from './lib/prefs.js';
 import { createRefresher } from './lib/refresher.js';
 import { checkServices } from './core/check-service.js';
 import { filterComponents } from './core/components.js';
+import { buildMarkers, parsePopCode } from './core/map.js';
 import { tallyLevels } from './core/status.js';
 import { incidentsUrl, parseIncidents, parseSummary } from './core/statuspage.js';
+import { POP_COORDS } from './data/pop-coords.js';
 import { createTranslator, detectLanguage } from './i18n/translate.js';
 import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
-import { categoryLabel, renderRegionState, renderTally } from './ui/common.js';
+import { categoryLabel, renderLevelBadge, renderRegionState, renderTally } from './ui/common.js';
+import { renderMap } from './ui/map-view.js';
 import { buildPaletteItems, renderPaletteOptions, searchPalette } from './ui/palette.js';
 import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
 import { shortcutFor } from './ui/shortcuts.js';
@@ -191,6 +194,25 @@ function applyStaticText() {
   renderHeaderStatus();
 }
 
+/** The markers on the map, by component id, for the tooltip and clicks. */
+let markersById = /** @type {Map<string, import('./core/map.js').Marker>} */ (new Map());
+
+/**
+ * Draws the map. Only data centers (names that end in an IATA code) are mapped, so
+ * "not shown" counts data centers without coordinates, not services such as "API".
+ * @param {Summary} summary
+ * @param {Set<string> | null} highlight
+ */
+function renderMapRegion(summary, highlight) {
+  const model = buildMarkers(
+    summary.components.filter((c) => parsePopCode(c.name) !== null),
+    POP_COORDS,
+  );
+  markersById = new Map(model.markers.map((m) => [m.id, m]));
+  byId('map-tooltip').hidden = true;
+  setHtml('cf-map', renderMap(model, { t, highlight }));
+}
+
 function renderComponents() {
   // While there is no summary, the loading or error state stays on screen.
   if (!state.summary) return;
@@ -198,6 +220,8 @@ function renderComponents() {
     level: state.filter,
     query: state.query,
   });
+  const filtered = state.filter !== 'all' || state.query.trim() !== '';
+  renderMapRegion(state.summary, filtered ? new Set(visible.map((c) => c.id)) : null);
   setHtml(
     'cf-components',
     renderComponentGroups(
@@ -225,6 +249,7 @@ function renderCloudflare() {
       refreshButton,
     );
     setHtml('cf-components', renderRegionState('error', t('components.error')), search);
+    setHtml('cf-map', raw(''));
   } else {
     setHtml('cf-overview', loadingState(), refreshButton);
     setHtml('cf-components', loadingState(), search);
@@ -338,6 +363,55 @@ const refresh = createRefresher(async () => {
     setBusy(false);
     renderHeaderStatus();
   }
+});
+
+/**
+ * Filters the list to one data center. The code is searched with its brackets, as it
+ * appears in the name: a bare "RIC" would also match "America" and "Africa".
+ * @param {string} code
+ */
+function showLocation(code) {
+  state.filter = 'all';
+  state.query = `(${code})`;
+  search.value = state.query;
+  syncFilterControls();
+  syncUrl();
+  renderComponents();
+  byId('cf-components').scrollIntoView({ block: 'start' });
+}
+
+/**
+ * Puts the tooltip next to the pointer, inside the map's box.
+ * @param {HTMLElement} tooltip
+ * @param {PointerEvent} event
+ */
+function placeTooltip(tooltip, event) {
+  const box = /** @type {HTMLElement} */ (tooltip.parentElement).getBoundingClientRect();
+  const x = event.clientX - box.left;
+  const y = event.clientY - box.top;
+  const width = tooltip.offsetWidth;
+  const left = x + 12 + width > box.width ? x - 12 - width : x + 12;
+  tooltip.style.left = `${Math.max(0, left)}px`;
+  tooltip.style.top = `${y + 12}px`;
+}
+
+const markerAt = (/** @type {EventTarget | null} */ target) =>
+  target instanceof Element ? target.closest('[data-marker]') : null;
+
+byId('cf-map').addEventListener('pointerover', (event) => {
+  const marker = markersById.get(String(markerAt(event.target)?.getAttribute('data-marker')));
+  if (!marker) return;
+  const tooltip = byId('map-tooltip');
+  replaceHtml(
+    tooltip,
+    html`<span class="map-tooltip-name">${marker.name}</span> ${renderLevelBadge(marker.level, { t })}`,
+  );
+  tooltip.hidden = false;
+  placeTooltip(tooltip, event);
+});
+
+byId('cf-map').addEventListener('pointerout', (event) => {
+  if (markerAt(event.target)) byId('map-tooltip').hidden = true;
 });
 
 function clearFilters() {
@@ -491,6 +565,11 @@ document.addEventListener('click', (event) => {
 
   if (target === palette) {
     if (onBackdrop(event)) palette.close();
+    return;
+  }
+  const marker = markersById.get(String(markerAt(target)?.getAttribute('data-marker')));
+  if (marker) {
+    showLocation(marker.code);
     return;
   }
   const option = /** @type {HTMLElement | null} */ (target.closest('[data-palette-index]'));

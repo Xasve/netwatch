@@ -142,6 +142,10 @@
       >
         <h2 class="visually-hidden" data-i18n="panel.cloudflare">Cloudflare status</h2>
         <div id="cf-overview"></div>
+        <div class="map-wrap">
+          <div id="cf-map"></div>
+          <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden></div>
+        </div>
         <div class="toolbar">
           <div
             class="filters"
@@ -242,6 +246,15 @@
           rel="noopener noreferrer"
           data-i18n="footer.source"
           >Source code on GitHub</a
+        >
+      </p>
+      <p>
+        <span data-i18n="footer.mapData">Map data:</span>
+        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer"
+          >Natural Earth</a
+        >,
+        <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer"
+          >OurAirports</a
         >
       </p>
     </footer>

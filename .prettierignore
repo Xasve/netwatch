@@ -3,3 +3,4 @@ coverage
 .hallmark
 package-lock.json
 docs/superpowers
+src/data

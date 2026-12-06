@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parsePopCode, project, buildMarkers } from '../src/core/map.js';
+import { renderMap } from '../src/ui/map-view.js';
+import { createTranslator } from '../src/i18n/translate.js';
+import { WORLD_PATH } from '../src/data/world-path.js';
+import { POP_COORDS } from '../src/data/pop-coords.js';
+
+const c = (id, name, level) => ({ id, name, groupName: 'X', level, updatedAt: null });
+const coords = { NRT: [35.76, 140.39], CDG: [49.01, 2.55], GRU: [-23.43, -46.47] };
+const t = createTranslator('en');
+
+test('parsePopCode reads the IATA code at the end of a component name', () => {
+  assert.equal(parsePopCode('Tokyo, Japan - (NRT)'), 'NRT');
+  assert.equal(parsePopCode('API'), null);
+  assert.equal(parsePopCode('Lima - (lim)'), null);
+});
+test('project maps the corners and centre of a 360x180 plane', () => {
+  assert.deepEqual(
+    [project(0, 0), project(90, -180), project(-90, 180)],
+    [
+      { x: 180, y: 90 },
+      { x: 0, y: 0 },
+      { x: 360, y: 180 },
+    ],
+  );
+});
+test('buildMarkers places known codes, counts the rest and draws problems last', () => {
+  const { markers, unplaced } = buildMarkers(
+    [
+      c('1', 'Tokyo - (NRT)', 'outage'),
+      c('2', 'Paris - (CDG)', 'operational'),
+      c('3', 'Nowhere - (ZZZ)', 'degraded'),
+      c('4', 'API', 'operational'),
+      c('5', 'São Paulo - (GRU)', 'degraded'),
+    ],
+    coords,
+  );
+  assert.deepEqual(
+    markers.map((m) => [m.id, m.code]),
+    [
+      ['2', 'CDG'],
+      ['5', 'GRU'],
+      ['1', 'NRT'],
+    ],
+  );
+  assert.equal(unplaced, 2);
+  assert.deepEqual([markers[0].x, markers[0].y], [182.55, 40.99]);
+});
+test('renderMap labels the figure, marks levels and dims markers outside the highlight', () => {
+  const model = buildMarkers(
+    [c('1', 'Tokyo - (NRT)', 'outage'), c('2', 'Paris - (CDG)', 'operational')],
+    coords,
+  );
+  const out = String(renderMap(model, { t, highlight: new Set(['1']) }));
+  assert.match(out, /role="img"/);
+  assert.match(out, /<title>[^<]*2[^<]*<\/title>/);
+  assert.match(out, /data-marker="1"[^>]*data-level="outage"/);
+  assert.match(out, /data-marker="2"[^>]*data-dim="true"/);
+  assert.doesNotMatch(out, /data-marker="1"[^>]*data-dim/);
+});
+test('renderMap says how many locations it could not place', () => {
+  assert.match(String(renderMap({ markers: [], unplaced: 3 }, { t })), /3/);
+  assert.doesNotMatch(String(renderMap({ markers: [], unplaced: 0 }, { t })), /not shown/i);
+});
+test('generated map data looks sane', () => {
+  assert.ok(WORLD_PATH.startsWith('M'));
+  assert.ok(Object.keys(POP_COORDS).length >= 200);
+  for (const [code, [lat, lon]] of Object.entries(POP_COORDS)) {
+    assert.match(code, /^[A-Z]{3}$/);
+    assert.ok(Math.abs(lat) <= 90 && Math.abs(lon) <= 180, code);
+  }
+});

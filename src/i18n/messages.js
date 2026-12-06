@@ -60,6 +60,8 @@ const en = {
   'group.countOne': '1 component',
   'incidents.loading': 'Loading incidents…',
   'incidents.error': 'Could not load incidents.',
+  'map.title': 'Map of {n} Cloudflare data centers',
+  'map.unplaced': '{n} locations not shown on the map',
 
   'palette.open': 'Jump to',
   'palette.label': 'Jump to a service or component',
@@ -79,6 +81,7 @@ const en = {
   'footer.refresh': 'Refreshes automatically every 2 minutes.',
   'footer.reachability': 'Services without a public status API are only checked for reachability.',
   'footer.source': 'Source code on GitHub',
+  'footer.mapData': 'Map data:',
 };
 
 /** @type {Record<string, string>} */
@@ -139,6 +142,8 @@ const es = {
   'group.countOne': '1 componente',
   'incidents.loading': 'Cargando incidentes…',
   'incidents.error': 'No se pudieron cargar los incidentes.',
+  'map.title': 'Mapa de {n} centros de datos de Cloudflare',
+  'map.unplaced': '{n} ubicaciones no aparecen en el mapa',
 
   'palette.open': 'Ir a',
   'palette.label': 'Ir a un servicio o componente',
@@ -159,6 +164,7 @@ const es = {
   'footer.reachability':
     'De los servicios sin API de estado pública solo se comprueba que respondan.',
   'footer.source': 'Código fuente en GitHub',
+  'footer.mapData': 'Datos del mapa:',
 };
 
 /** @type {Readonly<{en: Record<string, string>, es: Record<string, string>}>} */
