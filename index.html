@@ -52,6 +52,15 @@
         <button
           type="button"
           class="button"
+          data-action="open-palette"
+          aria-keyshortcuts="Control+K"
+        >
+          <span data-i18n="palette.open">Jump to</span>
+          <kbd data-shortcut-hint>Ctrl K</kbd>
+        </button>
+        <button
+          type="button"
+          class="button"
           data-action="toggle-theme"
           aria-pressed="false"
           data-i18n="header.theme"
@@ -236,5 +245,30 @@
         >
       </p>
     </footer>
+
+    <dialog id="palette" class="palette" aria-labelledby="palette-title">
+      <h2 id="palette-title" class="visually-hidden" data-i18n="palette.label">
+        Jump to a service or component
+      </h2>
+      <input
+        id="palette-input"
+        type="text"
+        role="combobox"
+        aria-controls="palette-results"
+        aria-expanded="false"
+        aria-autocomplete="list"
+        aria-labelledby="palette-title"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Type a service, region or city"
+        data-i18n-attr="placeholder:palette.placeholder"
+      />
+      <ul id="palette-results" role="listbox" aria-labelledby="palette-title"></ul>
+      <p id="palette-status" class="palette-status" role="status"></p>
+      <p class="palette-help" data-i18n="palette.help">
+        Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2 or
+        3 switch tabs.
+      </p>
+    </dialog>
   </body>
 </html>

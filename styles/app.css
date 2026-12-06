@@ -136,8 +136,18 @@ h1 {
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 8px 14px;
+}
+
+kbd {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  border: 1px solid var(--border2);
+  border-radius: 4px;
 }
 
 .last-updated {
@@ -835,6 +845,91 @@ h1 {
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Command palette */
+
+.palette {
+  margin: 12vh auto auto;
+  width: min(560px, calc(100% - 32px));
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.palette::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+#palette-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+}
+
+#palette-results {
+  max-height: 50vh;
+  overflow-y: auto;
+  margin-top: 8px;
+}
+
+.palette-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.palette-option:hover {
+  background: var(--surface2);
+}
+
+.palette-option[aria-selected='true'] {
+  background: var(--surface2);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.palette-hint,
+.palette-status,
+.palette-help {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.palette-status:not(:empty) {
+  padding: 8px 10px;
+}
+
+.palette-help {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-target-flash] {
+    animation: target-flash 2s ease-out;
+  }
+}
+
+@keyframes target-flash {
+  from {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  to {
+    box-shadow: 0 0 0 3px transparent;
   }
 }
 

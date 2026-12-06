@@ -111,7 +111,7 @@ export function renderOverview(summary, { statusPageUrl, locale, timeZone, t = d
  */
 function renderComponent(component, opts) {
   const time = renderTime(component.updatedAt, opts);
-  return html`<li class="component" data-level="${component.level}">
+  return html`<li class="component" data-component="${component.id}" data-level="${component.level}">
   <span class="component-name">${component.name}</span>
   ${renderLevelBadge(component.level, opts)}
   ${time ? html`<span class="component-updated">${translateHtml(opts.t, 'time.updated', { time })}</span>` : null}

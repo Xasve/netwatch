@@ -61,6 +61,13 @@ const en = {
   'incidents.loading': 'Loading incidents…',
   'incidents.error': 'Could not load incidents.',
 
+  'palette.open': 'Jump to',
+  'palette.label': 'Jump to a service or component',
+  'palette.placeholder': 'Type a service, region or city',
+  'palette.noMatches': 'No matches',
+  'palette.help':
+    'Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2 or 3 switch tabs.',
+
   'link.statusPage': 'Official status page',
   'link.officialSite': 'Official site',
 
@@ -132,6 +139,13 @@ const es = {
   'group.countOne': '1 componente',
   'incidents.loading': 'Cargando incidentes…',
   'incidents.error': 'No se pudieron cargar los incidentes.',
+
+  'palette.open': 'Ir a',
+  'palette.label': 'Ir a un servicio o componente',
+  'palette.placeholder': 'Escribe un servicio, una región o una ciudad',
+  'palette.noMatches': 'Sin resultados',
+  'palette.help':
+    'Las flechas eligen, Enter abre y Esc cierra. Fuera de un campo de texto, / busca y 1, 2 o 3 cambian de pestaña.',
 
   'link.statusPage': 'Página de estado oficial',
   'link.officialSite': 'Sitio oficial',

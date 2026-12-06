@@ -1,6 +1,6 @@
 import { html, raw } from '../lib/html.js';
 import { groupBy } from '../lib/group-by.js';
-import { defaultTranslate, renderLevelBadge, renderRegionState } from './common.js';
+import { categoryLabel, defaultTranslate, renderLevelBadge, renderRegionState } from './common.js';
 import { renderIncidentList } from './cloudflare-view.js';
 import { isOpen } from './disclosure.js';
 
@@ -67,17 +67,6 @@ export function renderServiceCard(
     }
   </div>
 </details>`;
-}
-
-/**
- * A category's heading, translated when the dictionary knows it.
- * @param {Translate} t
- * @param {string} category
- */
-function categoryLabel(t, category) {
-  const key = `category.${category}`;
-  const label = t(key);
-  return label === key ? category : label;
 }
 
 /**

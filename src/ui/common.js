@@ -13,6 +13,18 @@ import { createTranslator } from '../i18n/translate.js';
 export const defaultTranslate = createTranslator('en');
 
 /**
+ * A service category's display name, translated when the dictionary knows it.
+ * @param {Translate} t
+ * @param {string} category
+ * @returns {string}
+ */
+export function categoryLabel(t, category) {
+  const key = `category.${category}`;
+  const label = t(key);
+  return label === key ? category : label;
+}
+
+/**
  * Translates a message whose placeholders hold markup, such as a `<time>` element.
  * The message text is escaped; `SafeHtml` params go in as they are.
  * @param {Translate} t

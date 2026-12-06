@@ -14,8 +14,10 @@ import { incidentsUrl, parseIncidents, parseSummary } from './core/statuspage.js
 import { createTranslator, detectLanguage } from './i18n/translate.js';
 import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
-import { renderRegionState, renderTally } from './ui/common.js';
+import { categoryLabel, renderRegionState, renderTally } from './ui/common.js';
+import { buildPaletteItems, renderPaletteOptions, searchPalette } from './ui/palette.js';
 import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
+import { shortcutFor } from './ui/shortcuts.js';
 import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
 import { THEMES, resolveTheme, toggleTheme } from './ui/theme.js';
 import { readViewState, writeViewState } from './ui/view-state.js';
@@ -25,6 +27,7 @@ import { readViewState, writeViewState } from './ui/view-state.js';
 /** @typedef {import('./core/types.js').Summary} Summary */
 /** @typedef {import('./core/types.js').Filter} Filter */
 /** @typedef {import('./ui/services-view.js').IncidentsEntry} IncidentsEntry */
+/** @typedef {import('./ui/palette.js').PaletteItem} PaletteItem */
 
 const state = {
   ...readViewState(location.search),
@@ -66,6 +69,20 @@ const languageButton = /** @type {HTMLElement} */ (
 const themeButton = /** @type {HTMLElement} */ (
   document.querySelector('[data-action="toggle-theme"]')
 );
+const palette = /** @type {HTMLDialogElement} */ (byId('palette'));
+const paletteInput = /** @type {HTMLInputElement} */ (byId('palette-input'));
+
+/** What the palette can jump to, its current matches and the highlighted match. */
+const paletteState = {
+  /** @type {PaletteItem[]} */
+  items: [],
+  /** @type {PaletteItem[]} */
+  results: [],
+  active: 0,
+};
+
+const platform = /** @type {any} */ (navigator).userAgentData?.platform ?? navigator.platform;
+const IS_MAC = /mac/i.test(platform);
 
 const SERVICES_BY_ID = new Map([...GAMES, ...WEB_SERVICES].map((s) => [s.id, s]));
 
@@ -360,9 +377,132 @@ function toggleLanguage() {
   renderAll();
 }
 
+/** The header button shows the shortcut the way this platform writes it. */
+function applyShortcutHint() {
+  const button = /** @type {HTMLElement} */ (
+    document.querySelector('[data-action="open-palette"]')
+  );
+  button.setAttribute('aria-keyshortcuts', IS_MAC ? 'Meta+K' : 'Control+K');
+  const hint = /** @type {HTMLElement} */ (button.querySelector('[data-shortcut-hint]'));
+  hint.textContent = IS_MAC ? '⌘K' : 'Ctrl K';
+}
+
+/** Draws the matches, the highlighted option and the "No matches" status. */
+function renderPaletteResults() {
+  const { results, active } = paletteState;
+  replaceHtml(byId('palette-results'), renderPaletteOptions(results, active));
+  paletteInput.setAttribute('aria-expanded', String(results.length > 0));
+  if (results.length > 0) {
+    paletteInput.setAttribute('aria-activedescendant', `palette-option-${active}`);
+    byId(`palette-option-${active}`).scrollIntoView({ block: 'nearest' });
+  } else {
+    paletteInput.removeAttribute('aria-activedescendant');
+  }
+  const blank = paletteInput.value.trim() === '';
+  byId('palette-status').textContent = !blank && results.length === 0 ? t('palette.noMatches') : '';
+}
+
+function searchFromInput() {
+  paletteState.results = searchPalette(paletteState.items, paletteInput.value);
+  paletteState.active = 0;
+  renderPaletteResults();
+}
+
+function openPalette() {
+  if (palette.open) {
+    paletteInput.select();
+    return;
+  }
+  // Categories are searched in the visitor's language, like they are shown.
+  const translated = (/** @type {readonly Service[]} */ services) =>
+    services.map((s) => ({ ...s, category: categoryLabel(t, s.category) }));
+  paletteState.items = buildPaletteItems({
+    games: translated(GAMES),
+    web: translated(WEB_SERVICES),
+    components: state.summary?.components ?? [],
+  });
+  paletteInput.value = '';
+  searchFromInput();
+  palette.showModal();
+  paletteInput.focus();
+}
+
+/**
+ * Highlights a target for a moment. CSS animates it only when motion is allowed.
+ * @param {Element | null} element
+ */
+function flash(element) {
+  if (!element) return;
+  element.setAttribute('data-target-flash', '');
+  setTimeout(() => element.removeAttribute('data-target-flash'), 2000);
+}
+
+/**
+ * Jumps to a palette item: its tab, its card or group opened, scrolled into view and focused.
+ * @param {PaletteItem} item
+ */
+function choosePaletteItem(item) {
+  palette.close();
+  const { target } = item;
+  const disclosure = target.kind === 'component' ? `group:${target.group}` : `service:${target.id}`;
+  if (target.kind === 'component') {
+    // A filter or search could hide the component; show everything.
+    state.filter = 'all';
+    state.query = '';
+    search.value = '';
+    syncFilterControls();
+    syncUrl();
+  }
+  state.toggles.set(disclosure, true);
+  selectTab(item.tab);
+  renderAll();
+  const service = target.kind === 'service' ? SERVICES_BY_ID.get(target.id) : undefined;
+  if (service?.kind === 'statuspage' && !state.incidents.has(service.id)) loadIncidents(service);
+
+  const group = document.querySelector(`[data-disclosure="${CSS.escape(disclosure)}"]`);
+  const element =
+    target.kind === 'component'
+      ? document.querySelector(`[data-component="${CSS.escape(target.id)}"]`)
+      : group;
+  element?.scrollIntoView({ block: 'center' });
+  /** @type {HTMLElement | null} */ (group?.querySelector('summary') ?? null)?.focus({
+    preventScroll: true,
+  });
+  flash(element);
+}
+
+/**
+ * Whether a click landed outside the dialog's box, on its backdrop.
+ * @param {MouseEvent} event
+ */
+function onBackdrop(event) {
+  const box = palette.getBoundingClientRect();
+  return (
+    event.clientX < box.left ||
+    event.clientX > box.right ||
+    event.clientY < box.top ||
+    event.clientY > box.bottom
+  );
+}
+
 document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const target = event.target;
+
+  if (target === palette) {
+    if (onBackdrop(event)) palette.close();
+    return;
+  }
+  const option = /** @type {HTMLElement | null} */ (target.closest('[data-palette-index]'));
+  if (option) {
+    const item = paletteState.results[Number(option.dataset.paletteIndex)];
+    if (item) choosePaletteItem(item);
+    return;
+  }
+  if (target.closest('[data-action="open-palette"]')) {
+    openPalette();
+    return;
+  }
 
   // Record what the visitor opens or closes, before the browser toggles it. The `toggle`
   // event is not used: browsers also fire it when a re-render parses `<details open>`.
@@ -421,10 +561,38 @@ search.addEventListener('input', () => {
   renderComponents();
 });
 
-document.addEventListener('keydown', (event) => {
-  if (!(event.target instanceof Element)) return;
-  const tab = /** @type {HTMLElement | null} */ (event.target.closest('[data-tab]'));
-  if (!tab) return;
+paletteInput.addEventListener('input', searchFromInput);
+
+/**
+ * Arrow keys move the highlight, wrapping around; Enter jumps to it.
+ * @param {KeyboardEvent} event
+ * @returns {boolean} whether the key was handled
+ */
+function paletteKey(event) {
+  const { results } = paletteState;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    event.preventDefault();
+    if (results.length === 0) return true;
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    paletteState.active = (paletteState.active + step + results.length) % results.length;
+    renderPaletteResults();
+    return true;
+  }
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    const item = results[paletteState.active];
+    if (item) choosePaletteItem(item);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Arrow keys, Home and End on the tab list.
+ * @param {KeyboardEvent} event
+ * @param {HTMLElement} tab
+ */
+function tabKey(event, tab) {
   const next = nextTabIndex(
     TABS.indexOf(/** @type {string} */ (tab.dataset.tab)),
     event.key,
@@ -434,12 +602,51 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   selectTab(TABS[next]);
   byId(`tab-${TABS[next]}`).focus();
+}
+
+document.addEventListener('keydown', (event) => {
+  if (!(event.target instanceof Element) || event.isComposing) return;
+  const target = event.target;
+  if (target === paletteInput && paletteKey(event)) return;
+  const tab = /** @type {HTMLElement | null} */ (target.closest('[data-tab]'));
+  if (tab) tabKey(event, tab);
+  if (event.defaultPrevented) return;
+
+  const action = shortcutFor({
+    key: event.key,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    targetIsEditable: target.closest('input, textarea, select, [contenteditable="true"]') !== null,
+  });
+  if (action === null) return;
+  if (action === 'close') {
+    // Only the palette closes here; Escape elsewhere keeps its usual meaning.
+    if (palette.open) {
+      event.preventDefault();
+      palette.close();
+    }
+    return;
+  }
+  event.preventDefault();
+  if (action === 'open-palette') {
+    openPalette();
+  } else if (action === 'focus-search') {
+    selectTab('cloudflare');
+    search.focus();
+  } else {
+    const name = TABS[Number(action.slice('tab-'.length)) - 1];
+    selectTab(name);
+    // The focused element may sit in a panel that is now hidden.
+    byId(`tab-${name}`).focus();
+  }
 });
 
 window.addEventListener('hashchange', () => selectTab(tabFromHash(location.hash)));
 
 applyTheme();
 applyStaticText();
+applyShortcutHint();
 syncFilterControls();
 search.value = state.query;
 renderAll();
