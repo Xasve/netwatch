@@ -41,14 +41,14 @@ El sitio es un archivo HTML estatico. Para la seccion de Cloudflare se usa un **
 
 ## APIs Utilizadas
 
-| Servicio | API |
-|----------|-----|
+| Servicio   | API                                                           |
+| ---------- | ------------------------------------------------------------- |
 | Cloudflare | `cloudflarestatus.com/api/v2/summary.json` (via Worker proxy) |
-| Epic Games | `status.epicgames.com/api/v2/status.json` |
-| GitHub | `www.githubstatus.com/api/v2/status.json` |
-| Discord | `discordstatus.com/api/v2/status.json` |
-| Microsoft | `status.microsoft.com/api/v2/status.json` |
-| Resto | Ping `no-cors` + link a estado oficial |
+| Epic Games | `status.epicgames.com/api/v2/status.json`                     |
+| GitHub     | `www.githubstatus.com/api/v2/status.json`                     |
+| Discord    | `discordstatus.com/api/v2/status.json`                        |
+| Microsoft  | `status.microsoft.com/api/v2/status.json`                     |
+| Resto      | Ping `no-cors` + link a estado oficial                        |
 
 ---
 
@@ -68,6 +68,7 @@ netwatch/
 El archivo `worker.js` contiene el codigo del proxy que se despliega en [workers.cloudflare.com](https://workers.cloudflare.com) (plan gratuito, 100,000 requests/dia).
 
 **Endpoints que expone:**
+
 - `/summary.json`
 - `/status.json`
 - `/incidents/unresolved.json`

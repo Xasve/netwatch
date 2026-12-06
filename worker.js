@@ -23,7 +23,7 @@ export default {
       });
     }
 
-    const url  = new URL(request.url);
+    const url = new URL(request.url);
     const path = url.pathname;
 
     // Solo permite rutas conocidas de la API
@@ -36,7 +36,7 @@ export default {
 
     try {
       const upstream = await fetch(`${CF_STATUS_BASE}${path}`, {
-        headers: { 'Accept': 'application/json' },
+        headers: { Accept: 'application/json' },
         cf: { cacheTtl: 30, cacheEverything: true }, // cache 30 s en el edge
       });
 
@@ -61,7 +61,7 @@ export default {
 
 function corsHeaders() {
   return {
-    'Access-Control-Allow-Origin':  '*',
+    'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   };

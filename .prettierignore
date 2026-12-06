@@ -1,0 +1,5 @@
+node_modules
+coverage
+.hallmark
+package-lock.json
+docs/superpowers
