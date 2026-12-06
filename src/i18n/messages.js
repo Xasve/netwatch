@@ -27,6 +27,7 @@ const en = {
   'header.refreshing': 'Refreshing…',
   'header.lastUpdated': 'Updated {time}',
   'header.switchLanguage': 'Cambiar a español',
+  'header.theme': 'Dark mode',
 
   'tabs.label': 'Status sources',
   'tabs.cloudflare': 'Cloudflare',
@@ -92,6 +93,7 @@ const es = {
   'header.refreshing': 'Actualizando…',
   'header.lastUpdated': 'Actualizado {time}',
   'header.switchLanguage': 'Switch to English',
+  'header.theme': 'Modo oscuro',
 
   'tabs.label': 'Fuentes de estado',
   'tabs.cloudflare': 'Cloudflare',

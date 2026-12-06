@@ -14,6 +14,19 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap"
       rel="stylesheet"
     />
+    <script>
+      // Sets the theme before the first paint so there is no flash.
+      // keep in sync with resolveTheme in src/ui/theme.js
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('netwatch.theme');
+        } catch (e) {}
+        var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme =
+          stored === 'light' || stored === 'dark' ? stored : dark ? 'dark' : 'light';
+      })();
+    </script>
     <link rel="stylesheet" href="styles/app.css" />
     <script type="module" src="src/main.js"></script>
   </head>
@@ -36,6 +49,15 @@
       </div>
       <div class="header-actions">
         <p id="last-updated" class="last-updated" aria-live="polite">Loading…</p>
+        <button
+          type="button"
+          class="button"
+          data-action="toggle-theme"
+          aria-pressed="false"
+          data-i18n="header.theme"
+        >
+          Dark mode
+        </button>
         <button
           type="button"
           class="button"

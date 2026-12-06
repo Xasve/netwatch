@@ -17,6 +17,7 @@ import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
 import { renderRegionState, renderTally } from './ui/common.js';
 import { renderServiceGrid } from './ui/services-view.js';
 import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
+import { THEMES, resolveTheme, toggleTheme } from './ui/theme.js';
 import { readViewState, writeViewState } from './ui/view-state.js';
 
 /** @typedef {import('./core/types.js').Service} Service */
@@ -45,12 +46,20 @@ let lang = detectLanguage({
 let t = createTranslator(lang);
 const viewOptions = () => ({ t, locale: lang });
 
+const darkScheme = matchMedia('(prefers-color-scheme: dark)');
+/** Whether the visitor picked a theme; until then the page follows the system. */
+let themeChosen = THEMES.includes(/** @type {any} */ (readPref('netwatch.theme')));
+let theme = resolveTheme(readPref('netwatch.theme'), darkScheme.matches);
+
 const byId = (/** @type {string} */ id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
 const search = /** @type {HTMLInputElement} */ (byId('component-search'));
 const refreshButton = byId('refresh-button');
 const languageButton = /** @type {HTMLElement} */ (
   document.querySelector('[data-action="toggle-language"]')
+);
+const themeButton = /** @type {HTMLElement} */ (
+  document.querySelector('[data-action="toggle-theme"]')
 );
 
 /** The service regions: which registry fills which grid and tally. */
@@ -259,6 +268,24 @@ function clearFilters() {
   search.focus();
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  themeButton.setAttribute('aria-pressed', String(theme === 'dark'));
+}
+
+function switchTheme() {
+  theme = toggleTheme(theme);
+  themeChosen = true;
+  writePref('netwatch.theme', theme);
+  applyTheme();
+}
+
+darkScheme.addEventListener('change', (event) => {
+  if (themeChosen) return;
+  theme = event.matches ? 'dark' : 'light';
+  applyTheme();
+});
+
 function toggleLanguage() {
   lang = lang === 'en' ? 'es' : 'en';
   t = createTranslator(lang);
@@ -281,6 +308,10 @@ document.addEventListener('click', (event) => {
   }
   if (target.closest('[data-action="toggle-language"]')) {
     toggleLanguage();
+    return;
+  }
+  if (target.closest('[data-action="toggle-theme"]')) {
+    switchTheme();
     return;
   }
   const filterButton = /** @type {HTMLElement | null} */ (target.closest('[data-filter]'));
@@ -318,6 +349,7 @@ document.addEventListener('keydown', (event) => {
 
 window.addEventListener('hashchange', () => selectTab(tabFromHash(location.hash)));
 
+applyTheme();
 applyStaticText();
 syncFilterControls();
 search.value = state.query;

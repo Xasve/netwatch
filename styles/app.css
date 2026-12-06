@@ -17,6 +17,28 @@
   --muted-bg: rgba(100, 116, 139, 0.08);
   --accent: #f38020;
   --mono: 'JetBrains Mono', monospace;
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --surface2: #eef1f5;
+  --border: rgba(15, 23, 42, 0.1);
+  --border2: rgba(15, 23, 42, 0.2);
+  --text: #0f172a;
+  --muted: #566174;
+  --green: #047857;
+  --green-bg: rgba(4, 120, 87, 0.08);
+  --red: #b91c1c;
+  --red-bg: rgba(185, 28, 28, 0.07);
+  --yellow: #a16207;
+  --yellow-bg: rgba(161, 98, 7, 0.08);
+  --blue: #1d4ed8;
+  --blue-bg: rgba(29, 78, 216, 0.07);
+  --muted-bg: rgba(86, 97, 116, 0.1);
+  --accent: #c2410c;
+  color-scheme: light;
 }
 
 * {
@@ -135,6 +157,11 @@ h1 {
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.15s;
+}
+
+.button[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--border2);
 }
 
 .button:hover,
@@ -450,7 +477,7 @@ h1 {
 .incident {
   margin-bottom: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid var(--border);
 }
 
 .incident:last-child {
