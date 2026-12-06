@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseStatus, parseSummary } from '../src/core/statuspage.js';
+import { parseStatus, parseSummary, parseIncidents, incidentsUrl } from '../src/core/statuspage.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/summary.json', import.meta.url), 'utf8'),
@@ -70,4 +70,22 @@ test('parseSummary returns an empty unknown summary for unusable payloads', () =
     assert.equal(s.level, 'unknown');
     assert.deepEqual([s.components, s.incidents, s.maintenances], [[], [], []]);
   }
+});
+test('parseIncidents reads unresolved incidents defensively', () => {
+  assert.deepEqual(
+    parseIncidents({
+      incidents: [
+        null,
+        { name: 'Down', status: 'investigating', incident_updates: [{ body: 'x' }] },
+      ],
+    }),
+    [{ name: 'Down', status: 'investigating', body: 'x', updatedAt: null }],
+  );
+  assert.deepEqual(parseIncidents('nope'), []);
+});
+test('incidentsUrl points at the unresolved incidents endpoint', () => {
+  assert.equal(
+    incidentsUrl('https://gh.test/api/v2/status.json'),
+    'https://gh.test/api/v2/incidents/unresolved.json',
+  );
 });

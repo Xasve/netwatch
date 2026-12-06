@@ -56,6 +56,10 @@ const en = {
   'overview.noMaintenance': 'No scheduled maintenance.',
   'overview.moreMaintenance': '{n} more on the official status page',
   'time.updated': 'Updated {time}',
+  'group.count': '{n} components',
+  'group.countOne': '1 component',
+  'incidents.loading': 'Loading incidents…',
+  'incidents.error': 'Could not load incidents.',
 
   'link.statusPage': 'Official status page',
   'link.officialSite': 'Official site',
@@ -124,6 +128,10 @@ const es = {
   'overview.noMaintenance': 'No hay mantenimiento programado.',
   'overview.moreMaintenance': '{n} más en la página de estado oficial',
   'time.updated': 'Actualizado {time}',
+  'group.count': '{n} componentes',
+  'group.countOne': '1 componente',
+  'incidents.loading': 'Cargando incidentes…',
+  'incidents.error': 'No se pudieron cargar los incidentes.',
 
   'link.statusPage': 'Página de estado oficial',
   'link.officialSite': 'Sitio oficial',

@@ -609,18 +609,62 @@ h1 {
   color: var(--muted);
   font-family: var(--mono);
   letter-spacing: 1px;
+}
+
+.service-group h3 {
   margin: 20px 0 10px;
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.component-group h3::after,
-.service-group h3::after {
+.service-group h3::after,
+.component-group > summary::after {
   content: '';
   flex: 1;
   height: 1px;
   background: var(--border);
+}
+
+/* Expandable groups and cards */
+
+[data-disclosure] > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+[data-disclosure] > summary::-webkit-details-marker {
+  display: none;
+}
+
+[data-disclosure] > summary::before {
+  content: '';
+  flex-shrink: 0;
+  border-left: 5px solid var(--muted);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  transition: transform 0.15s;
+}
+
+[data-disclosure][open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.component-group {
+  margin: 20px 0 10px;
+}
+
+.component-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.group-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--mono);
 }
 
 .component-list {
@@ -703,9 +747,12 @@ h1 {
 .service-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  padding: 14px 16px 4px;
+  padding: 14px 16px;
+}
+
+.service-head .badge {
+  margin-left: auto;
 }
 
 .service-name {
@@ -733,6 +780,20 @@ h1 {
 
 .service-link:hover {
   opacity: 1;
+}
+
+.service-incidents {
+  padding: 0 16px 14px;
+}
+
+.service-incidents .region-state {
+  padding: 8px 0;
+  text-align: left;
+  font-size: 12px;
+}
+
+.service-incidents .region-state[data-state='loading']::before {
+  display: none;
 }
 
 /* Loading, empty and error states */

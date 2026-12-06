@@ -6,6 +6,7 @@ import {
   levelFromIndicator,
   levelFromComponentStatus,
   tallyLevels,
+  worstLevel,
 } from '../src/core/status.js';
 
 test('levelFromIndicator maps every Statuspage indicator', () => {
@@ -65,4 +66,10 @@ test('tallyLevels of an empty list is all zeros', () => {
     maintenance: 0,
     unverified: 0,
   });
+});
+test('worstLevel ranks outage over degraded over the rest, keeping the first on ties', () => {
+  assert.equal(worstLevel(['operational', 'degraded', 'outage', 'maintenance']), 'outage');
+  assert.equal(worstLevel(['operational', 'maintenance', 'unknown']), 'maintenance');
+  assert.equal(worstLevel(['operational']), 'operational');
+  assert.equal(worstLevel([]), 'unknown');
 });

@@ -68,3 +68,29 @@ export function tallyLevels(levels) {
   for (const level of levels) tally[VERIFIED.has(level) ? level : 'unverified']++;
   return tally;
 }
+
+/**
+ * How bad a level is, for ordering: outage, then degraded, then maintenance, reachable
+ * and unknown, then operational.
+ * @type {Readonly<Record<Level, number>>}
+ */
+export const SEVERITY = Object.freeze({
+  operational: 0,
+  maintenance: 1,
+  reachable: 1,
+  unknown: 1,
+  degraded: 2,
+  outage: 3,
+});
+
+/**
+ * The most severe level in a list; the first one wins a tie. An empty list is `unknown`.
+ * @param {Level[]} levels
+ * @returns {Level}
+ */
+export function worstLevel(levels) {
+  let worst = /** @type {Level | null} */ (null);
+  for (const level of levels)
+    if (worst === null || SEVERITY[level] > SEVERITY[worst]) worst = level;
+  return worst ?? 'unknown';
+}

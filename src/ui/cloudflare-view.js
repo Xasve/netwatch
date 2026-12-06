@@ -1,5 +1,5 @@
-import { html } from '../lib/html.js';
-import { tallyLevels } from '../core/status.js';
+import { html, raw } from '../lib/html.js';
+import { tallyLevels, worstLevel } from '../core/status.js';
 import {
   defaultTranslate,
   renderLevelBadge,
@@ -8,6 +8,7 @@ import {
   renderTime,
   translateHtml,
 } from './common.js';
+import { defaultGroupOpen, isOpen } from './disclosure.js';
 
 /** @typedef {import('../core/types.js').Summary} Summary */
 /** @typedef {import('../core/types.js').Component} Component */
@@ -28,6 +29,9 @@ const MAINTENANCE_SHOWN = 5;
 const externalLink = (href, text) =>
   html`<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 
+/** The `open` attribute of a `<details>`, or nothing. */
+const openAttribute = (/** @type {boolean} */ open) => (open ? raw(' open') : null);
+
 /**
  * @param {Incident} incident
  * @param {ViewOptions} opts
@@ -40,6 +44,19 @@ function renderIncident(incident, opts) {
   ${incident.body ? html`<p class="incident-body">${incident.body}</p>` : null}
   ${time ? html`<p class="incident-updated">${translateHtml(opts.t, 'time.updated', { time })}</p>` : null}
 </li>`;
+}
+
+/**
+ * A list of incidents, or "No active incidents." when there are none.
+ * @param {Incident[]} incidents
+ * @param {{t?: Translate} & DateOptions} [opts]
+ * @returns {SafeHtml}
+ */
+export function renderIncidentList(incidents, { locale, timeZone, t = defaultTranslate } = {}) {
+  const opts = { locale, timeZone, t };
+  return incidents.length
+    ? html`<ul class="incident-list">${incidents.map((i) => renderIncident(i, opts))}</ul>`
+    : html`<p class="none">${t('overview.noIncidents')}</p>`;
 }
 
 /**
@@ -72,11 +89,7 @@ export function renderOverview(summary, { statusPageUrl, locale, timeZone, t = d
   ${renderTally(tallyLevels(components.map((c) => c.level)), opts)}
   <section class="incidents">
     <h3>${t('overview.incidents', { n: incidents.length })}</h3>
-    ${
-      incidents.length
-        ? html`<ul class="incident-list">${incidents.map((i) => renderIncident(i, opts))}</ul>`
-        : html`<p class="none">${t('overview.noIncidents')}</p>`
-    }
+    ${renderIncidentList(incidents, opts)}
   </section>
   <section class="maintenances">
     <h3>${t('overview.maintenance', { n: maintenances.length })}</h3>
@@ -106,22 +119,34 @@ function renderComponent(component, opts) {
 }
 
 /**
- * One section per group, or an empty state that offers to clear the filters.
+ * One expandable section per group, or an empty state that offers to clear the filters.
+ * Groups with problems or under an active search start open; `toggles` (what the
+ * visitor opened or closed) wins over that.
  * @param {Array<{name: string, items: Component[]}>} groups
- * @param {{t?: Translate} & DateOptions} [opts]
+ * @param {{t?: Translate, toggles?: Map<string, boolean>, query?: string} & DateOptions} [opts]
  * @returns {SafeHtml}
  */
-export function renderComponentGroups(groups, { locale, timeZone, t = defaultTranslate } = {}) {
+export function renderComponentGroups(
+  groups,
+  { locale, timeZone, t = defaultTranslate, toggles = new Map(), query = '' } = {},
+) {
   if (groups.length === 0) {
     return renderRegionState('empty', t('components.empty'), {
       action: { name: 'clear-filters', label: t('components.showAll') },
     });
   }
   const opts = { locale, timeZone, t };
-  return html`${groups.map(
-    (group) => html`<section class="component-group">
-  <h3>${group.name}</h3>
+  return html`${groups.map((group) => {
+    const id = `group:${group.name}`;
+    const open = isOpen(toggles, id, defaultGroupOpen(group.items, query));
+    const n = group.items.length;
+    return html`<details class="component-group" data-disclosure="${id}"${openAttribute(open)}>
+  <summary>
+    <h3>${group.name}</h3>
+    <span class="group-count">${n === 1 ? t('group.countOne') : t('group.count', { n })}</span>
+    ${renderLevelBadge(worstLevel(group.items.map((c) => c.level)), opts)}
+  </summary>
   <ul class="component-list">${group.items.map((c) => renderComponent(c, opts))}</ul>
-</section>`,
-  )}`;
+</details>`;
+  })}`;
 }

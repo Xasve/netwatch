@@ -185,3 +185,53 @@ test('category headings are translated, and an unknown category shows its own na
   assert.match(out, /<h3[^>]*>Entretenimiento<\/h3>/);
   assert.match(out, /<h3[^>]*>Music<\/h3>/);
 });
+const tagOf = (out, id) =>
+  out.match(new RegExp(`<details[^>]*data-disclosure="${id}"[^>]*>`))?.[0] ?? '';
+const isOpenTag = (tag) => /\sopen(?=[\s>=])/.test(tag);
+test('groups with problems render open, all-operational groups closed, and toggles win', () => {
+  const asia = {
+    name: 'Asia',
+    items: [{ id: '1', name: 'Tokyo', groupName: 'Asia', level: 'outage', updatedAt: null }],
+  };
+  const eu = {
+    name: 'Europe',
+    items: [{ id: '2', name: 'Paris', groupName: 'Europe', level: 'operational', updatedAt: null }],
+  };
+  const out = s(renderComponentGroups([asia, eu], { toggles: new Map(), query: '' }));
+  assert.ok(tagOf(out, 'group:Europe'));
+  assert.deepEqual(
+    [isOpenTag(tagOf(out, 'group:Asia')), isOpenTag(tagOf(out, 'group:Europe'))],
+    [true, false],
+  );
+  const forced = s(
+    renderComponentGroups([eu], { toggles: new Map([['group:Europe', true]]), query: '' }),
+  );
+  assert.equal(isOpenTag(tagOf(forced, 'group:Europe')), true);
+});
+test('service cards are closed by default and only Statuspage cards have an incidents region', () => {
+  const sp = { ...svc, id: 'gh', kind: 'statuspage', api: 'https://gh.test/api/v2/status.json' };
+  const closed = s(renderServiceCard(svc, unknown, { toggles: new Map() }));
+  assert.ok(tagOf(closed, 'service:nf'));
+  assert.equal(isOpenTag(tagOf(closed, 'service:nf')), false);
+  assert.doesNotMatch(s(renderServiceCard(svc, unknown, {})), /data-incidents-for/);
+  const open = s(renderServiceCard(sp, unknown, { toggles: new Map([['service:gh', true]]) }));
+  assert.equal(isOpenTag(tagOf(open, 'service:gh')), true);
+  assert.match(open, /data-incidents-for="gh"/);
+});
+test('an open Statuspage card shows its incidents as loading, failed with a retry, or listed', () => {
+  const sp = { ...svc, id: 'gh', kind: 'statuspage', api: 'https://gh.test/api/v2/status.json' };
+  const card = (entry) =>
+    s(
+      renderServiceCard(sp, unknown, {
+        toggles: new Map([['service:gh', true]]),
+        incidents: new Map([['gh', entry]]),
+      }),
+    );
+  assert.match(card('loading'), /data-incidents-for="gh"><div[^>]*data-state="loading"/);
+  assert.match(card('error'), /data-state="error"[\s\S]*data-action="retry-incidents"/);
+  assert.match(
+    card([{ name: '<b>Down</b>', status: 'investigating', body: '', updatedAt: null }]),
+    /&lt;b&gt;Down&lt;\/b&gt;/,
+  );
+  assert.match(card([]), /No active incidents\./);
+});

@@ -3,19 +3,19 @@
 import { CLOUDFLARE_STATUS_PAGE, CLOUDFLARE_SUMMARY_URL, REFRESH_INTERVAL_MS } from './config.js';
 import { formatDateTime } from './lib/format.js';
 import { groupBy } from './lib/group-by.js';
-import { SafeHtml } from './lib/html.js';
+import { SafeHtml, raw } from './lib/html.js';
 import { fetchJson } from './lib/http.js';
 import { readPref, writePref } from './lib/prefs.js';
 import { createRefresher } from './lib/refresher.js';
 import { checkServices } from './core/check-service.js';
 import { filterComponents } from './core/components.js';
 import { tallyLevels } from './core/status.js';
-import { parseSummary } from './core/statuspage.js';
+import { incidentsUrl, parseIncidents, parseSummary } from './core/statuspage.js';
 import { createTranslator, detectLanguage } from './i18n/translate.js';
 import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
 import { renderRegionState, renderTally } from './ui/common.js';
-import { renderServiceGrid } from './ui/services-view.js';
+import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
 import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
 import { THEMES, resolveTheme, toggleTheme } from './ui/theme.js';
 import { readViewState, writeViewState } from './ui/view-state.js';
@@ -24,6 +24,7 @@ import { readViewState, writeViewState } from './ui/view-state.js';
 /** @typedef {import('./core/types.js').ServiceResult} ServiceResult */
 /** @typedef {import('./core/types.js').Summary} Summary */
 /** @typedef {import('./core/types.js').Filter} Filter */
+/** @typedef {import('./ui/services-view.js').IncidentsEntry} IncidentsEntry */
 
 const state = {
   ...readViewState(location.search),
@@ -37,6 +38,10 @@ const state = {
   /** @type {Date | null} */
   updatedAt: null,
   refreshing: false,
+  /** What the visitor opened or closed, by `data-disclosure` id. Survives refreshes. */
+  toggles: /** @type {Map<string, boolean>} */ (new Map()),
+  /** Incidents of opened Statuspage cards, by service id. Cleared on every refresh. */
+  incidents: /** @type {Map<string, IncidentsEntry>} */ (new Map()),
 };
 
 let lang = detectLanguage({
@@ -62,6 +67,8 @@ const themeButton = /** @type {HTMLElement} */ (
   document.querySelector('[data-action="toggle-theme"]')
 );
 
+const SERVICES_BY_ID = new Map([...GAMES, ...WEB_SERVICES].map((s) => [s.id, s]));
+
 /** The service regions: which registry fills which grid and tally. */
 const SERVICE_REGIONS = /** @type {const} */ ([
   { key: 'games', services: GAMES, gridId: 'games-grid', tallyId: 'games-tally' },
@@ -73,21 +80,29 @@ const SERVICE_REGIONS = /** @type {const} */ ([
  * @param {Element} element
  */
 function focusKey(element) {
+  const parent = /** @type {HTMLElement | null} */ (element.parentElement);
+  if (element.tagName === 'SUMMARY' && parent?.dataset.disclosure !== undefined) {
+    return `[data-disclosure="${CSS.escape(parent.dataset.disclosure)}"] > summary`;
+  }
   const action = element.getAttribute('data-action');
-  return action === null ? null : `[data-action="${CSS.escape(action)}"]`;
+  if (action === null) return null;
+  const owner = /** @type {HTMLElement | null} */ (element.closest('[data-incidents-for]'));
+  const scope = owner
+    ? `[data-incidents-for="${CSS.escape(String(owner.dataset.incidentsFor))}"] `
+    : '';
+  return `${scope}[data-action="${CSS.escape(action)}"]`;
 }
 
 /**
  * Writes rendered markup into a region. Only `SafeHtml` is accepted, so a raw string
  * can never reach `innerHTML` by mistake. When focus was inside the region, it moves to
  * the same control in the new markup, or else to `fallback`, never to <body>.
- * @param {string} id
+ * @param {HTMLElement} region
  * @param {SafeHtml} markup
  * @param {HTMLElement | null} [fallback]
  */
-function setHtml(id, markup, fallback = null) {
-  if (!(markup instanceof SafeHtml)) throw new TypeError(`#${id}: expected SafeHtml`);
-  const region = byId(id);
+function replaceHtml(region, markup, fallback = null) {
+  if (!(markup instanceof SafeHtml)) throw new TypeError('expected SafeHtml');
   const active = document.activeElement;
   const hadFocus = active !== null && active !== region && region.contains(active);
   const key = hadFocus ? focusKey(active) : null;
@@ -96,6 +111,13 @@ function setHtml(id, markup, fallback = null) {
   const again = key === null ? null : /** @type {HTMLElement | null} */ (region.querySelector(key));
   (again ?? fallback)?.focus();
 }
+
+/**
+ * @param {string} id
+ * @param {SafeHtml} markup
+ * @param {HTMLElement | null} [fallback]
+ */
+const setHtml = (id, markup, fallback = null) => replaceHtml(byId(id), markup, fallback);
 
 const loadingState = () => renderRegionState('loading', t('state.loading'));
 
@@ -163,7 +185,7 @@ function renderComponents() {
     'cf-components',
     renderComponentGroups(
       groupBy(visible, (c) => c.groupName),
-      viewOptions(),
+      { ...viewOptions(), toggles: state.toggles, query: state.query },
     ),
     search,
   );
@@ -200,7 +222,14 @@ function renderServiceRegion({ key, services, gridId, tallyId }) {
     setHtml(tallyId, loadingState());
     return;
   }
-  setHtml(gridId, renderServiceGrid(services, results, viewOptions()));
+  setHtml(
+    gridId,
+    renderServiceGrid(services, results, {
+      ...viewOptions(),
+      toggles: state.toggles,
+      incidents: state.incidents,
+    }),
+  );
   setHtml(tallyId, renderTally(tallyLevels(results.map((r) => r.level)), viewOptions()));
 }
 
@@ -227,6 +256,41 @@ async function loadServiceRegion(region) {
   renderServiceRegion(region);
 }
 
+/** @param {string} id */
+function renderIncidentsFor(id) {
+  const region = /** @type {HTMLElement | null} */ (
+    document.querySelector(`[data-incidents-for="${CSS.escape(id)}"]`)
+  );
+  if (!region) return;
+  const card = region.closest('[data-disclosure]');
+  const markup = renderServiceIncidents(state.incidents.get(id), viewOptions()) ?? raw('');
+  replaceHtml(region, markup, /** @type {HTMLElement | null} */ (card?.querySelector('summary')));
+}
+
+/**
+ * Loads the unresolved incidents of a Statuspage service into its card.
+ * @param {Service} service
+ */
+async function loadIncidents(service) {
+  state.incidents.set(service.id, 'loading');
+  renderIncidentsFor(service.id);
+  /** @type {IncidentsEntry} */
+  let entry;
+  try {
+    entry = parseIncidents(await fetchJson(incidentsUrl(/** @type {string} */ (service.api))));
+  } catch {
+    entry = 'error';
+  }
+  state.incidents.set(service.id, entry);
+  renderIncidentsFor(service.id);
+}
+
+/** Statuspage services whose card the visitor has open. */
+const openStatuspageCards = () =>
+  [...SERVICES_BY_ID.values()].filter(
+    (s) => s.kind === 'statuspage' && state.toggles.get(`service:${s.id}`) === true,
+  );
+
 /** @param {boolean} busy */
 function setBusy(busy) {
   for (const button of document.querySelectorAll('[data-action="refresh"]')) {
@@ -241,9 +305,11 @@ const refresh = createRefresher(async () => {
   setBusy(true);
   renderHeaderStatus();
   try {
+    state.incidents.clear();
     const outcomes = await Promise.allSettled([
       loadCloudflare(),
       ...SERVICE_REGIONS.map(loadServiceRegion),
+      ...openStatuspageCards().map(loadIncidents),
     ]);
     // The loaders handle network failures themselves; anything left is a bug worth seeing.
     for (const outcome of outcomes) {
@@ -298,8 +364,31 @@ document.addEventListener('click', (event) => {
   if (!(event.target instanceof Element)) return;
   const target = event.target;
 
+  // Record what the visitor opens or closes, before the browser toggles it. The `toggle`
+  // event is not used: browsers also fire it when a re-render parses `<details open>`.
+  const summary = target.closest('summary');
+  const details = /** @type {HTMLDetailsElement | null} */ (summary?.parentElement ?? null);
+  if (summary && details?.dataset.disclosure !== undefined) {
+    const id = details.dataset.disclosure;
+    const opening = !details.open;
+    state.toggles.set(id, opening);
+    const service = id.startsWith('service:') ? SERVICES_BY_ID.get(id.slice(8)) : undefined;
+    if (opening && service?.kind === 'statuspage' && !state.incidents.has(service.id)) {
+      loadIncidents(service);
+    }
+    return;
+  }
+
   if (target.closest('[data-action="refresh"]')) {
     refresh();
+    return;
+  }
+  const retry = /** @type {HTMLElement | null} */ (
+    target.closest('[data-action="retry-incidents"]')?.closest('[data-incidents-for]') ?? null
+  );
+  if (retry) {
+    const service = SERVICES_BY_ID.get(String(retry.dataset.incidentsFor));
+    if (service) loadIncidents(service);
     return;
   }
   if (target.closest('[data-action="clear-filters"]')) {

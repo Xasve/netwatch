@@ -3,6 +3,7 @@ import { truncate } from '../lib/format.js';
 
 /** @typedef {import('./types.js').Level} Level */
 /** @typedef {import('./types.js').Summary} Summary */
+/** @typedef {import('./types.js').Incident} Incident */
 
 const FALLBACK_GROUP = 'General';
 
@@ -28,6 +29,32 @@ const stringOrNull = (/** @type {unknown} */ value) => (typeof value === 'string
 export function parseStatus(json) {
   const status = isRecord(json) && isRecord(json.status) ? json.status : {};
   return { level: levelFromIndicator(status.indicator), description: text(status.description) };
+}
+
+/**
+ * Reads the `incidents` of a Statuspage payload (`summary.json` or
+ * `incidents/unresolved.json`). Never throws.
+ * @param {unknown} json
+ * @returns {Incident[]}
+ */
+export function parseIncidents(json) {
+  const root = isRecord(json) ? json : {};
+  return named(records(root.incidents)).map((incident) => ({
+    name: incident.name,
+    status: text(incident.status),
+    // Statuspage lists the newest update first.
+    body: truncate(records(incident.incident_updates)[0]?.body),
+    updatedAt: stringOrNull(incident.updated_at),
+  }));
+}
+
+/**
+ * The unresolved-incidents endpoint that sits next to a Statuspage `status.json`.
+ * @param {string} api
+ * @returns {string}
+ */
+export function incidentsUrl(api) {
+  return api.replace(/\/api\/v2\/status\.json$/, '/api/v2/incidents/unresolved.json');
 }
 
 /**
@@ -59,13 +86,7 @@ export function parseSummary(json) {
       updatedAt: stringOrNull(c.updated_at),
     }));
 
-  const incidents = named(records(root.incidents)).map((incident) => ({
-    name: incident.name,
-    status: text(incident.status),
-    // Statuspage lists the newest update first.
-    body: truncate(records(incident.incident_updates)[0]?.body),
-    updatedAt: stringOrNull(incident.updated_at),
-  }));
+  const incidents = parseIncidents(root);
 
   const maintenances = named(records(root.scheduled_maintenances)).map((m) => ({
     name: m.name,
