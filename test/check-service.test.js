@@ -53,7 +53,7 @@ test('statuspage service that hangs is unknown after the timeout', async () => {
 test('probe service whose site responds is reachable, never operational', async () => {
   assert.deepEqual(await checkService(pr, { fetchImpl: async () => new Response(null) }), {
     level: 'reachable',
-    detail: 'No public status API. The site responds.',
+    detail: 'No status API is checked. The site responds.',
     detailKey: 'detail.probeReachable',
   });
 });
