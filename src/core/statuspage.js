@@ -32,8 +32,8 @@ export function parseStatus(json) {
 }
 
 /**
- * Reads the `incidents` of a Statuspage payload (`summary.json` or
- * `incidents/unresolved.json`). Never throws.
+ * Reads the `incidents` of a Statuspage `summary.json`, which lists only unresolved
+ * ones. Never throws.
  * @param {unknown} json
  * @returns {Incident[]}
  */
@@ -49,12 +49,14 @@ export function parseIncidents(json) {
 }
 
 /**
- * The unresolved-incidents endpoint that sits next to a Statuspage `status.json`.
+ * Where to read a Statuspage service's unresolved incidents: the `summary.json` next to
+ * its `status.json`. Not `incidents/unresolved.json`, which some Statuspage-compatible
+ * pages (OpenAI's) answer with a 404.
  * @param {string} api
  * @returns {string}
  */
 export function incidentsUrl(api) {
-  return api.replace(/\/api\/v2\/status\.json$/, '/api/v2/incidents/unresolved.json');
+  return api.replace(/\/api\/v2\/status\.json$/, '/api/v2/summary.json');
 }
 
 /**

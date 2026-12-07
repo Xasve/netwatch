@@ -83,9 +83,9 @@ test('parseIncidents reads unresolved incidents defensively', () => {
   );
   assert.deepEqual(parseIncidents('nope'), []);
 });
-test('incidentsUrl points at the unresolved incidents endpoint', () => {
+test('incidentsUrl reads incidents from the summary next to status.json', () => {
   assert.equal(
     incidentsUrl('https://gh.test/api/v2/status.json'),
-    'https://gh.test/api/v2/incidents/unresolved.json',
+    'https://gh.test/api/v2/summary.json',
   );
 });
