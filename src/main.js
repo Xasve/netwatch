@@ -831,11 +831,13 @@ function paletteKey(event) {
 }
 
 /**
- * Arrow keys, Home and End on the tab list.
+ * Arrow keys, Home and End on the tab list. With Alt, Ctrl or Cmd held the keys belong to
+ * the browser (Alt+Left is Back), so they are left alone.
  * @param {KeyboardEvent} event
  * @param {HTMLElement} tab
  */
 function tabKey(event, tab) {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   const next = nextTabIndex(
     TABS.indexOf(/** @type {string} */ (tab.dataset.tab)),
     event.key,
