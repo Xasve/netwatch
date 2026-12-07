@@ -18,7 +18,12 @@ import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
 import { categoryLabel, renderRegionState, renderTally } from './ui/common.js';
 import { renderMap, renderMarkerTooltip } from './ui/map-view.js';
-import { buildPaletteItems, renderPaletteOptions, searchPalette } from './ui/palette.js';
+import {
+  buildPaletteItems,
+  paletteStatusKey,
+  renderPaletteOptions,
+  searchPalette,
+} from './ui/palette.js';
 import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
 import { shortcutFor, singleKeysOn } from './ui/shortcuts.js';
 import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
@@ -338,6 +343,7 @@ async function loadCloudflare() {
     state.cloudflareFailed = true;
   }
   renderCloudflare();
+  if (palette.open) rebuildPalette();
 }
 
 /** @param {(typeof SERVICE_REGIONS)[number]} region */
@@ -548,8 +554,12 @@ function renderPaletteResults() {
   } else {
     paletteInput.removeAttribute('aria-activedescendant');
   }
-  const blank = paletteInput.value.trim() === '';
-  byId('palette-status').textContent = !blank && results.length === 0 ? t('palette.noMatches') : '';
+  const key = paletteStatusKey({
+    query: paletteInput.value,
+    matches: results.length,
+    components: state.summary ? 'ready' : state.cloudflareFailed ? 'failed' : 'loading',
+  });
+  byId('palette-status').textContent = key === null ? '' : t(key);
 }
 
 function searchFromInput() {
@@ -558,19 +568,36 @@ function searchFromInput() {
   renderPaletteResults();
 }
 
+/** Everything the palette can jump to, from the data loaded so far. */
+function paletteItems() {
+  // Categories are searched in the visitor's language, like they are shown.
+  const translated = (/** @type {readonly Service[]} */ services) =>
+    services.map((s) => ({ ...s, category: categoryLabel(t, s.category) }));
+  return buildPaletteItems({
+    games: translated(GAMES),
+    web: translated(WEB_SERVICES),
+    components: state.summary?.components ?? [],
+  });
+}
+
+/** Picks up data that arrived while the palette is open, keeping the highlighted item. */
+function rebuildPalette() {
+  const highlighted = paletteState.results[paletteState.active]?.id;
+  paletteState.items = paletteItems();
+  paletteState.results = searchPalette(paletteState.items, paletteInput.value);
+  paletteState.active = Math.max(
+    0,
+    paletteState.results.findIndex((item) => item.id === highlighted),
+  );
+  renderPaletteResults();
+}
+
 function openPalette() {
   if (palette.open) {
     paletteInput.select();
     return;
   }
-  // Categories are searched in the visitor's language, like they are shown.
-  const translated = (/** @type {readonly Service[]} */ services) =>
-    services.map((s) => ({ ...s, category: categoryLabel(t, s.category) }));
-  paletteState.items = buildPaletteItems({
-    games: translated(GAMES),
-    web: translated(WEB_SERVICES),
-    components: state.summary?.components ?? [],
-  });
+  paletteState.items = paletteItems();
   paletteInput.value = '';
   searchFromInput();
   palette.showModal();
@@ -771,7 +798,9 @@ function tabKey(event, tab) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (!(event.target instanceof Element) || event.isComposing) return;
+  // Keys that compose IME text are not commands. Safari sends the Enter that confirms a
+  // composition after compositionend, with keyCode 229.
+  if (!(event.target instanceof Element) || event.isComposing || event.keyCode === 229) return;
   const target = event.target;
   if (target === paletteInput && paletteKey(event)) return;
   const tab = /** @type {HTMLElement | null} */ (target.closest('[data-tab]'));

@@ -78,6 +78,8 @@ const en = {
   'palette.label': 'Jump to a service or component',
   'palette.placeholder': 'Type a service, region or city',
   'palette.noMatches': 'No matches',
+  'palette.cloudflareLoading': 'Cloudflare components are still loading.',
+  'palette.cloudflareFailed': 'Cloudflare components could not be loaded.',
   'palette.help':
     'Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2 or 3 switch tabs.',
   'palette.helpOff': 'Arrow keys choose, Enter jumps and Esc closes. Single-key shortcuts are off.',
@@ -174,6 +176,8 @@ const es = {
   'palette.label': 'Ir a un servicio o componente',
   'palette.placeholder': 'Escribe un servicio, una región o una ciudad',
   'palette.noMatches': 'Sin resultados',
+  'palette.cloudflareLoading': 'Los componentes de Cloudflare todavía se están cargando.',
+  'palette.cloudflareFailed': 'No se pudieron cargar los componentes de Cloudflare.',
   'palette.help':
     'Las flechas eligen, Enter abre y Esc cierra. Fuera de un campo de texto, / busca y 1, 2 o 3 cambian de pestaña.',
   'palette.helpOff':

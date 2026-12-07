@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPaletteItems, searchPalette, renderPaletteOptions } from '../src/ui/palette.js';
+import {
+  buildPaletteItems,
+  paletteStatusKey,
+  searchPalette,
+  renderPaletteOptions,
+} from '../src/ui/palette.js';
 
 const games = [{ id: 'steam', name: 'Steam', category: 'Gaming' }];
 const web = [
@@ -57,4 +62,14 @@ test('renderPaletteOptions marks component names as English on a non-English pag
   assert.match(es, /id="palette-option-1"[^>]*><span class="palette-label" lang="en">/);
   assert.doesNotMatch(es, /id="palette-option-0"[^>]*><span class="palette-label" lang/);
   assert.doesNotMatch(String(renderPaletteOptions([items[3]], 0)), /lang=/);
+});
+test('paletteStatusKey explains an empty or partial search', () => {
+  const key = (query, matches, components) => paletteStatusKey({ query, matches, components });
+  assert.equal(key('', 0, 'ready'), null);
+  assert.equal(key('   ', 0, 'loading'), null);
+  assert.equal(key('tok', 2, 'ready'), null);
+  assert.equal(key('tok', 0, 'ready'), 'palette.noMatches');
+  assert.equal(key('lima', 0, 'loading'), 'palette.cloudflareLoading');
+  assert.equal(key('lima', 0, 'failed'), 'palette.cloudflareFailed');
+  assert.equal(key('tik', 1, 'loading'), 'palette.cloudflareLoading');
 });

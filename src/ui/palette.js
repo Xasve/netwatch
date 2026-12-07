@@ -91,3 +91,17 @@ export function renderPaletteOptions(results, active, { locale } = {}) {
     return html`<li role="option" id="palette-option-${i}" class="palette-option" data-palette-index="${i}" aria-selected="${String(i === active)}"><span class="palette-label"${lang}>${item.label}</span> <span class="palette-hint"${lang}>${item.hint}</span></li>`;
   })}`;
 }
+
+/**
+ * The message key for the palette's status line, or `null` when nothing needs saying.
+ * While Cloudflare components are loading or failed, that is said instead of "No
+ * matches", since a data center may be missing only for that reason.
+ * @param {{query: string, matches: number, components: 'ready' | 'loading' | 'failed'}} search
+ * @returns {string | null}
+ */
+export function paletteStatusKey({ query, matches, components }) {
+  if (query.trim() === '') return null;
+  if (components === 'loading') return 'palette.cloudflareLoading';
+  if (components === 'failed') return 'palette.cloudflareFailed';
+  return matches === 0 ? 'palette.noMatches' : null;
+}
