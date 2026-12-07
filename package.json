@@ -1,5 +1,6 @@
 {
   "name": "netwatch",
+  "version": "2.0.0",
   "private": true,
   "description": "Is it down, or is it just you? Cloudflare status with a live data center map, plus 28 games and web services, on one static page.",
   "keywords": [

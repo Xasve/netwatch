@@ -2,7 +2,7 @@
 
 Notable changes to NetWatch. The site deploys from `main`, so each entry describes what reached the live page.
 
-## Unreleased
+## 2.0.0 (2026-12-07)
 
 A rewrite for the public launch.
 
