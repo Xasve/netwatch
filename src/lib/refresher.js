@@ -25,3 +25,16 @@ export function createRefresher(task, { onError = console.error } = {}) {
     return running;
   };
 }
+
+/**
+ * Whether data fetched at `updatedAt` is stale as of `now`: older than (or exactly)
+ * `maxAgeMs`, or missing entirely, which counts as never fetched.
+ * @param {Date | null} updatedAt
+ * @param {number} now
+ * @param {number} maxAgeMs
+ * @returns {boolean}
+ */
+export function isStale(updatedAt, now, maxAgeMs) {
+  if (updatedAt === null) return true;
+  return now - updatedAt.getTime() >= maxAgeMs;
+}
