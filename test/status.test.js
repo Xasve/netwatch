@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LEVELS,
-  LEVEL_LABELS,
   levelFromIndicator,
   levelFromComponentStatus,
   tallyLevels,
@@ -37,12 +35,6 @@ test('levelFromComponentStatus maps every Statuspage component status', () => {
 test('levelFromComponentStatus returns unknown for unrecognised values', () => {
   for (const v of [undefined, 'banana', 7, 'toString'])
     assert.equal(levelFromComponentStatus(v), 'unknown');
-});
-test('every level has an English label', () => {
-  assert.deepEqual(
-    LEVELS.map((l) => LEVEL_LABELS[l]),
-    ['Operational', 'Degraded', 'Outage', 'Maintenance', 'Reachable', 'Unknown'],
-  );
 });
 test('tallyLevels counts reachable and unknown as unverified, never as operational', () => {
   assert.deepEqual(

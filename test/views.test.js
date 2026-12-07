@@ -19,14 +19,13 @@ const svc = {
   probeUrl: 'https://nf.test',
   link: 'https://nf.test/help',
 };
-const unknown = { level: 'unknown', label: 'Unknown', detail: '' };
+const unknown = { level: 'unknown', detail: '' };
 const s = (x) => String(x);
 
 test('service card escapes API-provided text', () => {
   const out = s(
     renderServiceCard(svc, {
       level: 'degraded',
-      label: 'Degraded',
       detail: '<img src=x onerror=alert(1)>',
     }),
   );
@@ -34,7 +33,7 @@ test('service card escapes API-provided text', () => {
   assert.ok(!out.includes('<img'));
 });
 test('service card exposes its level, links out safely and labels the link honestly', () => {
-  const out = s(renderServiceCard(svc, { level: 'reachable', label: 'Reachable', detail: 'x' }));
+  const out = s(renderServiceCard(svc, { level: 'reachable', detail: 'x' }));
   assert.match(out, /data-level="reachable"/);
   assert.match(out, /data-service="nf"/);
   assert.match(out, /rel="noopener noreferrer"/);
@@ -166,7 +165,7 @@ test('renderers speak Spanish when given a Spanish translator', () => {
     s(
       renderServiceCard(
         svc,
-        { level: 'reachable', label: 'Reachable', detail: 'x', detailKey: 'detail.probeReachable' },
+        { level: 'reachable', detail: 'x', detailKey: 'detail.probeReachable' },
         { t },
       ),
     ),
@@ -262,7 +261,7 @@ test('provider text is marked as English when the page is not', () => {
     s(
       renderServiceCard(
         svc,
-        { level: 'degraded', label: '', detail: 'Minor outage', detailKey },
+        { level: 'degraded', detail: 'Minor outage', detailKey },
         {
           t,
           locale: 'es',

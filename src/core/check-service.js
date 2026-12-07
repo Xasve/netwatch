@@ -1,6 +1,5 @@
 import { fetchJson, HttpError, probe } from '../lib/http.js';
 import { parseStatus } from './statuspage.js';
-import { LEVEL_LABELS } from './status.js';
 
 /** @typedef {import('./types.js').Service} Service */
 /** @typedef {import('./types.js').ServiceResult} ServiceResult */
@@ -12,7 +11,6 @@ import { LEVEL_LABELS } from './status.js';
 /** The API answered, but not with something usable: an HTTP error, non-JSON or an unknown indicator. */
 const API_FAILED = Object.freeze({
   level: /** @type {const} */ ('unknown'),
-  label: LEVEL_LABELS.unknown,
   detail: 'Status API gave no usable answer.',
   detailKey: 'detail.statuspageFailed',
 });
@@ -20,21 +18,18 @@ const API_FAILED = Object.freeze({
 /** The request itself failed: network error, CORS or timeout. */
 const API_UNREACHABLE = Object.freeze({
   level: /** @type {const} */ ('unknown'),
-  label: LEVEL_LABELS.unknown,
   detail: 'Could not reach the status API.',
   detailKey: 'detail.statuspageUnreachable',
 });
 
 const PROBE_SETTLED = Object.freeze({
   level: /** @type {const} */ ('reachable'),
-  label: LEVEL_LABELS.reachable,
   detail: 'No public status API. The site responds.',
   detailKey: 'detail.probeReachable',
 });
 
 const PROBE_FAILED = Object.freeze({
   level: /** @type {const} */ ('unknown'),
-  label: LEVEL_LABELS.unknown,
   detail: 'Could not reach the site from this browser.',
   detailKey: 'detail.probeUnreachable',
 });
@@ -69,7 +64,10 @@ export async function checkService(service, deps = {}) {
   const { level, description } = parseStatus(json);
   // JSON that parses but carries no known indicator is not a usable answer either.
   if (level === 'unknown') return API_FAILED;
-  return { level, label: LEVEL_LABELS[level], detail: description || LEVEL_LABELS[level] };
+  // Without a description the card shows the level's name, in the visitor's language.
+  return description
+    ? { level, detail: description }
+    : { level, detail: '', detailKey: `level.${level}` };
 }
 
 /**

@@ -1,26 +1,6 @@
 /** @typedef {import('./types.js').Level} Level */
 /** @typedef {import('./types.js').LevelTally} LevelTally */
 
-/** @type {readonly Level[]} */
-export const LEVELS = Object.freeze([
-  'operational',
-  'degraded',
-  'outage',
-  'maintenance',
-  'reachable',
-  'unknown',
-]);
-
-/** @type {Readonly<Record<Level, string>>} */
-export const LEVEL_LABELS = Object.freeze({
-  operational: 'Operational',
-  degraded: 'Degraded',
-  outage: 'Outage',
-  maintenance: 'Maintenance',
-  reachable: 'Reachable',
-  unknown: 'Unknown',
-});
-
 /** Statuspage `status.indicator` values. */
 const FROM_INDICATOR = Object.freeze({
   none: 'operational',
