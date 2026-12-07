@@ -1,0 +1,42 @@
+{
+  "name": "netwatch",
+  "private": true,
+  "description": "Is it down, or is it just you? Cloudflare status with a live data center map, plus 28 games and web services, on one static page.",
+  "keywords": [
+    "status-page",
+    "status-dashboard",
+    "cloudflare",
+    "statuspage",
+    "uptime",
+    "outage",
+    "vanilla-js",
+    "github-pages"
+  ],
+  "homepage": "https://xasve.github.io/netwatch",
+  "bugs": "https://github.com/Xasve/netwatch/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xasve/netwatch.git"
+  },
+  "license": "MIT",
+  "author": "Xasve",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "build:map": "node scripts/build-map-data.mjs",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-coverage-exclude=\"src/main.js\" --test-coverage-lines=90 --test-coverage-branches=85",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2"
+  }
+}
