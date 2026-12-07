@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;600;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -32,47 +32,35 @@
   </head>
   <body>
     <header class="header">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M13.5 12.5c.9-1.4 1.5-3 1.5-4.5C15 5.4 12.8 3 10 3S5 5.4 5 8c0 1.5.6 3.1 1.5 4.5l-1 2h9l-1-2z"
-              stroke="white"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-            <path d="M7.5 14.5h5" stroke="white" stroke-width="1.5" stroke-linecap="round" />
-            <circle cx="10" cy="8" r="1.5" fill="white" />
-          </svg>
+      <div class="container header-inner">
+        <h1 class="wordmark">NetWatch</h1>
+        <div class="header-actions">
+          <p id="last-updated" class="last-updated" aria-live="polite">Loading…</p>
+          <button
+            type="button"
+            class="button"
+            data-action="open-palette"
+            aria-keyshortcuts="Control+K"
+          >
+            <span data-i18n="palette.open">Jump to</span>
+            <kbd data-shortcut-hint>Ctrl K</kbd>
+          </button>
+          <button
+            type="button"
+            class="button"
+            data-action="toggle-theme"
+            aria-pressed="false"
+            data-i18n="header.theme"
+          >
+            Dark mode
+          </button>
+          <button type="button" class="button" data-action="toggle-language" lang="es">
+            Español
+          </button>
+          <button type="button" id="refresh-button" class="button" data-action="refresh">
+            Refresh
+          </button>
         </div>
-        <h1>NetWatch</h1>
-      </div>
-      <div class="header-actions">
-        <p id="last-updated" class="last-updated" aria-live="polite">Loading…</p>
-        <button
-          type="button"
-          class="button"
-          data-action="open-palette"
-          aria-keyshortcuts="Control+K"
-        >
-          <span data-i18n="palette.open">Jump to</span>
-          <kbd data-shortcut-hint>Ctrl K</kbd>
-        </button>
-        <button
-          type="button"
-          class="button"
-          data-action="toggle-theme"
-          aria-pressed="false"
-          data-i18n="header.theme"
-        >
-          Dark mode
-        </button>
-        <button type="button" class="button" data-action="toggle-language" lang="es">
-          Español
-        </button>
-        <button type="button" id="refresh-button" class="button" data-action="refresh">
-          Refresh
-        </button>
       </div>
     </header>
 
@@ -80,7 +68,7 @@
       <p class="noscript">NetWatch needs JavaScript to load live status data.</p>
     </noscript>
 
-    <main>
+    <main class="container">
       <div
         class="tabs"
         role="tablist"
@@ -136,69 +124,75 @@
       >
         <h2 class="visually-hidden" data-i18n="panel.cloudflare">Cloudflare status</h2>
         <div id="cf-overview"></div>
-        <div class="map-wrap">
-          <div id="cf-map"></div>
-          <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden></div>
-        </div>
-        <div class="toolbar">
-          <div
-            class="filters"
-            role="group"
-            aria-label="Filter components by status"
-            data-i18n-attr="aria-label:filters.label"
-          >
-            <button
-              type="button"
-              class="filter"
-              data-filter="all"
-              aria-pressed="true"
-              data-i18n="filters.all"
-            >
-              All
-            </button>
-            <button
-              type="button"
-              class="filter"
-              data-filter="outage"
-              aria-pressed="false"
-              data-i18n="level.outage"
-            >
-              Outage
-            </button>
-            <button
-              type="button"
-              class="filter"
-              data-filter="degraded"
-              aria-pressed="false"
-              data-i18n="level.degraded"
-            >
-              Degraded
-            </button>
-            <button
-              type="button"
-              class="filter"
-              data-filter="maintenance"
-              aria-pressed="false"
-              data-i18n="level.maintenance"
-            >
-              Maintenance
-            </button>
-            <button
-              type="button"
-              class="filter"
-              data-filter="operational"
-              aria-pressed="false"
-              data-i18n="level.operational"
-            >
-              Operational
-            </button>
+        <div class="workbench">
+          <div class="workbench-map">
+            <div class="map-wrap">
+              <div id="cf-map"></div>
+              <div id="map-tooltip" class="map-tooltip" role="tooltip" hidden></div>
+            </div>
           </div>
-          <div class="search">
-            <label for="component-search" data-i18n="search.label">Search components</label>
-            <input id="component-search" type="search" autocomplete="off" spellcheck="false" />
+          <div class="workbench-list">
+            <div class="toolbar">
+              <div
+                class="filters"
+                role="group"
+                aria-label="Filter components by status"
+                data-i18n-attr="aria-label:filters.label"
+              >
+                <button
+                  type="button"
+                  class="filter"
+                  data-filter="all"
+                  aria-pressed="true"
+                  data-i18n="filters.all"
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  class="filter"
+                  data-filter="outage"
+                  aria-pressed="false"
+                  data-i18n="level.outage"
+                >
+                  Outage
+                </button>
+                <button
+                  type="button"
+                  class="filter"
+                  data-filter="degraded"
+                  aria-pressed="false"
+                  data-i18n="level.degraded"
+                >
+                  Degraded
+                </button>
+                <button
+                  type="button"
+                  class="filter"
+                  data-filter="maintenance"
+                  aria-pressed="false"
+                  data-i18n="level.maintenance"
+                >
+                  Maintenance
+                </button>
+                <button
+                  type="button"
+                  class="filter"
+                  data-filter="operational"
+                  aria-pressed="false"
+                  data-i18n="level.operational"
+                >
+                  Operational
+                </button>
+              </div>
+              <div class="search">
+                <label for="component-search" data-i18n="search.label">Search components</label>
+                <input id="component-search" type="search" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div id="cf-components"></div>
           </div>
         </div>
-        <div id="cf-components"></div>
       </div>
 
       <div
@@ -229,28 +223,30 @@
     </main>
 
     <footer class="footer">
-      <p data-i18n="footer.refresh">Refreshes automatically every 2 minutes.</p>
-      <p data-i18n="footer.reachability">
-        Services without a public status API are only checked for reachability.
-      </p>
-      <p>
-        <a
-          href="https://github.com/Xasve/netwatch"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-i18n="footer.source"
-          >Source code on GitHub</a
-        >
-      </p>
-      <p>
-        <span data-i18n="footer.mapData">Map data:</span>
-        <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer"
-          >Natural Earth</a
-        >,
-        <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer"
-          >OurAirports</a
-        >
-      </p>
+      <div class="container footer-inner">
+        <p data-i18n="footer.refresh">Refreshes automatically every 2 minutes.</p>
+        <p data-i18n="footer.reachability">
+          Services without a public status API are only checked for reachability.
+        </p>
+        <p>
+          <a
+            href="https://github.com/Xasve/netwatch"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-i18n="footer.source"
+            >Source code on GitHub</a
+          >
+        </p>
+        <p>
+          <span data-i18n="footer.mapData">Map data:</span>
+          <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer"
+            >Natural Earth</a
+          >,
+          <a href="https://ourairports.com/data/" target="_blank" rel="noopener noreferrer"
+            >OurAirports</a
+          >
+        </p>
+      </div>
     </footer>
 
     <dialog id="palette" class="palette" aria-labelledby="palette-title">

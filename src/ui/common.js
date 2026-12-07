@@ -104,7 +104,7 @@ const TALLY_ROWS = [
 export function renderTally(tally, { t = defaultTranslate } = {}) {
   return html`<dl class="tally">${TALLY_ROWS.map(
     ([key, label, level]) =>
-      html`<div class="tally-item"><dt>${t(label)}</dt><dd data-level="${level}">${tally[/** @type {keyof LevelTally} */ (key)]}</dd></div>`,
+      html`<div class="tally-item"><dt>${t(label)}</dt><dd data-level="${level}"${tally[/** @type {keyof LevelTally} */ (key)] === 0 ? raw(' class="is-zero"') : null}>${tally[/** @type {keyof LevelTally} */ (key)]}</dd></div>`,
   )}</dl>`;
 }
 
