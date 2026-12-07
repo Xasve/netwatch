@@ -97,7 +97,7 @@ Otherwise use a `probe`. NetWatch then shows "Reachable" at best:
 
 `link` is where the card sends people. If it is the service's homepage rather than a status page, add `linkLabel: 'link.officialSite'`.
 
-Then run `npm install` once and `npm test`. The registry test checks every entry: ids are unique, URLs are HTTPS, and a `statuspage` API ends in `/api/v2/status.json`. A new category also needs a `category.<Name>` label in both dictionaries in [`src/i18n/messages.js`](src/i18n/messages.js), and its name in the category list in [`test/services.test.js`](test/services.test.js).
+Then run `npm install` once and `npm test`. The registry test checks every entry: each has a unique id, URLs are HTTPS, and a `statuspage` API ends in `/api/v2/status.json`. A new category, named in English, also needs a `category.<Name>` label in both dictionaries in [`src/i18n/messages.js`](src/i18n/messages.js), and its name in the category list in [`test/services.test.js`](test/services.test.js).
 
 ## Running the checks
 

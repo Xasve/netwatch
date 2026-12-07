@@ -4,7 +4,7 @@
 
 ## Checklist
 
-- [ ] `npm test` passes
+- [ ] `npm run test:coverage` passes (the tests, with the coverage gate CI uses)
 - [ ] `npm run lint` passes
 - [ ] `npm run format:check` passes
 - [ ] For a visible change: screenshots in the dark and the light theme, and the page checked at 375 px wide

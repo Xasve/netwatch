@@ -97,7 +97,7 @@ Si no, usa una sonda (`probe`). En ese caso NetWatch muestra "Responde" como má
 
 `link` es a donde la tarjeta lleva a las personas. Si es el sitio principal del servicio y no una página de estado, agrega `linkLabel: 'link.officialSite'`.
 
-Luego ejecuta `npm install` una vez y `npm test`. La prueba del registro revisa cada entrada: que los id no se repitan, que las URL sean HTTPS y que la API de `statuspage` termine en `/api/v2/status.json`. Una categoría nueva necesita además una etiqueta `category.<Nombre>` en los dos diccionarios de [`src/i18n/messages.js`](src/i18n/messages.js), y su nombre en la lista de categorías de [`test/services.test.js`](test/services.test.js). Los nombres de categoría se escriben en inglés en el registro y se traducen en la página.
+Luego ejecuta `npm install` una vez y `npm test`. La prueba del registro revisa cada entrada: que cada una tenga un id que no se repita, que las URL sean HTTPS y que la API de `statuspage` termine en `/api/v2/status.json`. Una categoría nueva necesita además una etiqueta `category.<Nombre>` en los dos diccionarios de [`src/i18n/messages.js`](src/i18n/messages.js), y su nombre en la lista de categorías de [`test/services.test.js`](test/services.test.js). Los nombres de categoría se escriben en inglés en el registro y se traducen en la página.
 
 ## Ejecutar las comprobaciones
 

@@ -34,7 +34,7 @@ npm run format:check
 npm run test:coverage
 ```
 
-`npm run format` fixes formatting. Coverage must stay at 90% of lines and 85% of branches in `src/`.
+`npm run format` fixes formatting. Coverage must stay at 90% of lines and 85% of branches in `src/`, not counting `src/main.js`, which needs a browser.
 
 ## How the code is organised
 
