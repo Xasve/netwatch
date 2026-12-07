@@ -851,35 +851,44 @@ kbd {
   stroke-width: 0.2;
 }
 
+/* Each level has its own shape as well as its colour; the legend repeats both. */
 [data-marker] {
-  fill: var(--muted);
-  stroke: var(--surface);
-  stroke-width: 0.3;
+  color: var(--swatch, var(--muted));
   cursor: pointer;
 }
 
 [data-marker][data-level='operational'],
-.map-legend [data-level='operational']::before {
-  fill: var(--green);
-  background: var(--green);
+.map-legend [data-level='operational'] {
+  --swatch: var(--green);
 }
 
 [data-marker][data-level='degraded'],
-.map-legend [data-level='degraded']::before {
-  fill: var(--yellow);
-  background: var(--yellow);
+.map-legend [data-level='degraded'] {
+  --swatch: var(--yellow);
 }
 
 [data-marker][data-level='outage'],
-.map-legend [data-level='outage']::before {
-  fill: var(--red);
-  background: var(--red);
+.map-legend [data-level='outage'] {
+  --swatch: var(--red);
 }
 
 [data-marker][data-level='maintenance'],
-.map-legend [data-level='maintenance']::before {
-  fill: var(--blue);
-  background: var(--blue);
+.map-legend [data-level='maintenance'] {
+  --swatch: var(--blue);
+}
+
+.marker-dot {
+  fill: currentColor;
+  stroke: var(--surface);
+  stroke-width: 0.3;
+}
+
+.marker-ring {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  /* The inside of a ring still answers hover and clicks. */
+  pointer-events: visible;
 }
 
 [data-marker][data-dim='true'] {
@@ -900,22 +909,45 @@ kbd {
 .map-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: 6px 16px;
+}
+
+.map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .map-legend li::before {
   content: '';
-  display: inline-block;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--swatch, var(--muted));
+}
+
+.map-legend [data-level='operational']::before {
+  width: 6px;
+  height: 6px;
+}
+
+.map-legend [data-level='outage']::before {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  margin-right: 6px;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 3.5px var(--swatch);
+}
+
+.map-legend [data-level='maintenance']::before {
+  background: none;
+  border: 2px solid var(--swatch);
 }
 
 .map-tooltip {
   position: absolute;
   z-index: 10;
-  pointer-events: none;
   display: flex;
   align-items: center;
   gap: 8px;

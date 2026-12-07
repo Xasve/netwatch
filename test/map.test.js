@@ -94,3 +94,29 @@ test('the marker tooltip names the place and its level, marking the name English
   assert.match(es, /data-level="outage">Caída</);
   assert.doesNotMatch(String(renderMarkerTooltip(marker, { t })), /lang=/);
 });
+test('markers differ in shape as well as colour, and the legend lists each level', () => {
+  const places = { AAA: [10, 10], BBB: [20, 20], CCC: [30, 30], DDD: [40, 40] };
+  const model = buildMarkers(
+    [
+      c('ok', 'A - (AAA)', 'operational'),
+      c('slow', 'B - (BBB)', 'degraded'),
+      c('down', 'C - (CCC)', 'outage'),
+      c('work', 'D - (DDD)', 'maintenance'),
+    ],
+    places,
+  );
+  const out = String(renderMap(model, { t }));
+  const shapes = (id) => {
+    const group = new RegExp(`<g data-marker="${id}"[^>]*>(.*?)</g>`, 's').exec(out)[1];
+    return [...group.matchAll(/class="(marker-\w+)"[^>]*r="([\d.]+)"/g)].map(
+      (m) => `${m[1]} ${m[2]}`,
+    );
+  };
+  assert.deepEqual(shapes('ok'), ['marker-dot 1.3']);
+  assert.deepEqual(shapes('slow'), ['marker-dot 2.4']);
+  assert.deepEqual(shapes('down'), ['marker-dot 2.2', 'marker-ring 3.8']);
+  assert.deepEqual(shapes('work'), ['marker-ring 2.2']);
+  for (const level of ['operational', 'degraded', 'outage', 'maintenance']) {
+    assert.match(out, new RegExp(`<li data-level="${level}">`));
+  }
+});

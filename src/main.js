@@ -153,20 +153,22 @@ function markKnownOpen(root) {
  * @param {HTMLElement} region
  * @param {SafeHtml} markup
  * @param {HTMLElement | null} [fallback]
+ * @returns {boolean} whether the region changed
  */
 function replaceHtml(region, markup, fallback = null) {
   if (!(markup instanceof SafeHtml)) throw new TypeError('expected SafeHtml');
   const text = String(markup);
-  if (written.get(region) === text) return;
+  if (written.get(region) === text) return false;
   const active = document.activeElement;
   const hadFocus = active !== null && active !== region && region.contains(active);
   const key = hadFocus ? focusKey(active) : null;
   region.innerHTML = text;
   written.set(region, text);
   markKnownOpen(region);
-  if (!hadFocus) return;
+  if (!hadFocus) return true;
   const again = key === null ? null : /** @type {HTMLElement | null} */ (region.querySelector(key));
   (again ?? fallback)?.focus({ preventScroll: true });
+  return true;
 }
 
 /**
@@ -262,8 +264,15 @@ function renderMapRegion(summary, highlight) {
     POP_COORDS,
   );
   markersById = new Map(model.markers.map((m) => [m.id, m]));
-  byId('map-tooltip').hidden = true;
-  setHtml('cf-map', renderMap(model, { t, highlight }));
+  // The marker under the tooltip may be gone or changed.
+  if (setHtml('cf-map', renderMap(model, { t, highlight }))) hideTooltip();
+}
+
+/** @param {SafeHtml} markup a loading or error state for the map */
+function renderMapState(markup) {
+  markersById = new Map();
+  hideTooltip();
+  setHtml('cf-map', markup);
 }
 
 function renderComponents() {
@@ -302,9 +311,10 @@ function renderCloudflare() {
       refreshButton,
     );
     setHtml('cf-components', renderRegionState('error', t('components.error')), search);
-    setHtml('cf-map', raw(''));
+    renderMapState(renderRegionState('error', t('map.error')));
   } else {
     setHtml('cf-overview', loadingState(), refreshButton);
+    renderMapState(loadingState());
     setHtml('cf-components', loadingState(), search);
   }
 }
@@ -483,18 +493,32 @@ function placeTooltip(tooltip, event) {
 const markerAt = (/** @type {EventTarget | null} */ target) =>
   target instanceof Element ? target.closest('[data-marker]') : null;
 
+/** Pending hide of the tooltip after the pointer leaves a marker. */
+let tooltipTimer = 0;
+
+function hideTooltip() {
+  clearTimeout(tooltipTimer);
+  byId('map-tooltip').hidden = true;
+}
+
 byId('cf-map').addEventListener('pointerover', (event) => {
   const marker = markersById.get(String(markerAt(event.target)?.getAttribute('data-marker')));
   if (!marker) return;
+  clearTimeout(tooltipTimer);
   const tooltip = byId('map-tooltip');
   replaceHtml(tooltip, renderMarkerTooltip(marker, viewOptions()));
   tooltip.hidden = false;
   placeTooltip(tooltip, event);
 });
 
+// WCAG 1.4.13: the tooltip stays while the pointer moves onto it, and Escape hides it.
 byId('cf-map').addEventListener('pointerout', (event) => {
-  if (markerAt(event.target)) byId('map-tooltip').hidden = true;
+  if (!markerAt(event.target)) return;
+  clearTimeout(tooltipTimer);
+  tooltipTimer = setTimeout(hideTooltip, 300);
 });
+byId('map-tooltip').addEventListener('pointerenter', () => clearTimeout(tooltipTimer));
+byId('map-tooltip').addEventListener('pointerleave', hideTooltip);
 
 function clearFilters() {
   state.filter = 'all';
@@ -817,10 +841,14 @@ document.addEventListener('keydown', (event) => {
   });
   if (action === null) return;
   if (action === 'close') {
-    // Only the palette closes here; Escape elsewhere keeps its usual meaning.
+    // Only the palette and the map tooltip close here; otherwise Escape keeps its usual
+    // meaning, such as clearing the search box.
     if (palette.open) {
       event.preventDefault();
       palette.close();
+    } else if (!byId('map-tooltip').hidden) {
+      event.preventDefault();
+      hideTooltip();
     }
     return;
   }

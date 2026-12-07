@@ -10,19 +10,37 @@ import { countLabel, defaultTranslate, providerLang, renderLevelBadge } from './
 const LEGEND = /** @type {const} */ (['operational', 'degraded', 'outage', 'maintenance']);
 
 /**
+ * Each level's shape, so levels differ without colour: [class, radius] per circle.
+ * Operational is a small dot, degraded a dot, outage a dot with a ring around it and
+ * maintenance a hollow ring. The legend draws the same shapes in CSS.
+ * @type {Record<string, Array<[string, number]>>}
+ */
+const SHAPES = {
+  operational: [['marker-dot', 1.3]],
+  outage: [
+    ['marker-dot', 2.2],
+    ['marker-ring', 3.8],
+  ],
+  maintenance: [['marker-ring', 2.2]],
+};
+const DEFAULT_SHAPE = /** @type {Array<[string, number]>} */ ([['marker-dot', 2.4]]);
+
+/**
  * @param {Marker} marker
  * @param {Set<string> | null} highlight
  */
 function renderMarker(marker, highlight) {
   const dim = highlight !== null && !highlight.has(marker.id) ? raw(' data-dim="true"') : null;
-  const r = marker.level === 'operational' ? 1.3 : 2.4;
-  return html`<circle data-marker="${marker.id}" data-level="${marker.level}"${dim} cx="${marker.x}" cy="${marker.y}" r="${r}" />`;
+  const shape = SHAPES[marker.level] ?? DEFAULT_SHAPE;
+  return html`<g data-marker="${marker.id}" data-level="${marker.level}"${dim}>${shape.map(
+    ([name, r]) => html`<circle class="${name}" cx="${marker.x}" cy="${marker.y}" r="${r}" />`,
+  )}</g>`;
 }
 
 /**
- * The world map of data centers. Markers are coloured by level through CSS; the legend
- * names each colour, and the markers are not focusable because the list below holds the
- * same data. With `highlight`, markers outside it are dimmed.
+ * The world map of data centers. Markers differ by shape and colour; the legend names
+ * each, and the markers are not focusable because the list below holds the same data.
+ * With `highlight`, markers outside it are dimmed.
  * @param {{markers: Marker[], unplaced: number}} model
  * @param {{t?: Translate, highlight?: Set<string> | null}} [opts]
  * @returns {SafeHtml}

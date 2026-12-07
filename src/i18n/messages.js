@@ -73,6 +73,7 @@ const en = {
   'map.titleOne': 'Map of 1 Cloudflare data center',
   'map.unplaced': '{n} locations not shown on the map',
   'map.unplacedOne': '1 location not shown on the map',
+  'map.error': 'Map unavailable. It returns when Cloudflare status loads.',
 
   'palette.open': 'Jump to',
   'palette.label': 'Jump to a service or component',
@@ -171,6 +172,7 @@ const es = {
   'map.titleOne': 'Mapa de 1 centro de datos de Cloudflare',
   'map.unplaced': '{n} ubicaciones no aparecen en el mapa',
   'map.unplacedOne': '1 ubicación no se muestra en el mapa',
+  'map.error': 'El mapa no está disponible. Volverá cuando cargue el estado de Cloudflare.',
 
   'palette.open': 'Ir a',
   'palette.label': 'Ir a un servicio o componente',
