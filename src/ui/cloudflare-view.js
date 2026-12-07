@@ -3,6 +3,7 @@ import { tallyLevels, worstLevel } from '../core/status.js';
 import {
   countLabel,
   defaultTranslate,
+  providerLang,
   renderLevelBadge,
   renderRegionState,
   renderTally,
@@ -39,10 +40,11 @@ const openAttribute = (/** @type {boolean} */ open) => (open ? raw(' open') : nu
  */
 function renderIncident(incident, opts) {
   const time = renderTime(incident.updatedAt, opts);
+  const en = providerLang(opts.locale);
   return html`<li class="incident">
-  <p class="incident-name">${incident.name}</p>
-  <p class="incident-status">${incident.status}</p>
-  ${incident.body ? html`<p class="incident-body">${incident.body}</p>` : null}
+  <p class="incident-name"${en}>${incident.name}</p>
+  <p class="incident-status"${en}>${incident.status}</p>
+  ${incident.body ? html`<p class="incident-body"${en}>${incident.body}</p>` : null}
   ${time ? html`<p class="incident-updated">${translateHtml(opts.t, 'time.updated', { time })}</p>` : null}
 </li>`;
 }
@@ -65,7 +67,7 @@ export function renderIncidentList(incidents, { locale, timeZone, t = defaultTra
  * @param {ViewOptions} opts
  */
 function renderMaintenance(maintenance, opts) {
-  return html`<li class="maintenance"><span class="maintenance-name">${maintenance.name}</span> ${renderTime(maintenance.scheduledFor, opts)}</li>`;
+  return html`<li class="maintenance"><span class="maintenance-name"${providerLang(opts.locale)}>${maintenance.name}</span> ${renderTime(maintenance.scheduledFor, opts)}</li>`;
 }
 
 /**
@@ -83,7 +85,11 @@ export function renderOverview(summary, { statusPageUrl, locale, timeZone, t = d
   return html`<div class="overview" data-level="${level}">
   <div class="overview-status">
     ${renderLevelBadge(level, opts)}
-    <p class="overview-description">${summary.description || t(`level.${level}`)}</p>
+    ${
+      summary.description
+        ? html`<p class="overview-description"${providerLang(locale)}>${summary.description}</p>`
+        : html`<p class="overview-description">${t(`level.${level}`)}</p>`
+    }
     ${externalLink(statusPageUrl, t('link.statusPage'))}
   </div>
   <p class="overview-count">${countLabel(t, 'overview.monitoring', components.length)}</p>
@@ -113,7 +119,7 @@ export function renderOverview(summary, { statusPageUrl, locale, timeZone, t = d
 function renderComponent(component, opts) {
   const time = renderTime(component.updatedAt, opts);
   return html`<li class="component" data-component="${component.id}" data-level="${component.level}">
-  <span class="component-name">${component.name}</span>
+  <span class="component-name"${providerLang(opts.locale)}>${component.name}</span>
   ${renderLevelBadge(component.level, opts)}
   ${time ? html`<span class="component-updated">${translateHtml(opts.t, 'time.updated', { time })}</span>` : null}
 </li>`;
@@ -143,7 +149,7 @@ export function renderComponentGroups(
     const n = group.items.length;
     return html`<details class="component-group" data-disclosure="${id}"${openAttribute(open)}>
   <summary>
-    <h3>${group.name}</h3>
+    <h3${providerLang(locale)}>${group.name}</h3>
     <span class="group-count">${countLabel(t, 'group.count', n)}</span>
     ${renderLevelBadge(worstLevel(group.items.map((c) => c.level)), opts)}
   </summary>

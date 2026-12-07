@@ -1,6 +1,12 @@
 import { html, raw } from '../lib/html.js';
 import { groupBy } from '../lib/group-by.js';
-import { categoryLabel, defaultTranslate, renderLevelBadge, renderRegionState } from './common.js';
+import {
+  categoryLabel,
+  defaultTranslate,
+  providerLang,
+  renderLevelBadge,
+  renderRegionState,
+} from './common.js';
 import { renderIncidentList } from './cloudflare-view.js';
 import { isOpen } from './disclosure.js';
 
@@ -58,7 +64,11 @@ export function renderServiceCard(
     ${renderLevelBadge(result.level, { t })}
   </summary>
   <div class="service-body">
-    <p class="service-detail">${result.detailKey ? t(result.detailKey) : result.detail}</p>
+    ${
+      result.detailKey
+        ? html`<p class="service-detail">${t(result.detailKey)}</p>`
+        : html`<p class="service-detail"${providerLang(locale)}>${result.detail}</p>`
+    }
     <a class="service-link" data-service-link href="${service.link}" target="_blank" rel="noopener noreferrer">${t(service.linkLabel ?? 'link.statusPage')}</a>
     ${
       service.kind === 'statuspage'

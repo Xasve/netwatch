@@ -1,4 +1,4 @@
-import { html } from '../lib/html.js';
+import { html, raw } from '../lib/html.js';
 import { formatDateTime } from '../lib/format.js';
 import { createTranslator } from '../i18n/translate.js';
 
@@ -22,6 +22,17 @@ export function categoryLabel(t, category) {
   const key = `category.${category}`;
   const label = t(key);
   return label === key ? category : label;
+}
+
+/**
+ * ` lang="en"` for text that comes from a provider in English, such as incident and
+ * component names, when the page is in another language, so screen readers pronounce it
+ * as English. Nothing on an English page.
+ * @param {string | undefined} locale the page language
+ * @returns {SafeHtml | null}
+ */
+export function providerLang(locale) {
+  return locale === undefined || locale.startsWith('en') ? null : raw(' lang="en"');
 }
 
 /**

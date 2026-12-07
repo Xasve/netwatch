@@ -3,7 +3,7 @@
 import { CLOUDFLARE_STATUS_PAGE, CLOUDFLARE_SUMMARY_URL, REFRESH_INTERVAL_MS } from './config.js';
 import { formatDateTime } from './lib/format.js';
 import { groupBy } from './lib/group-by.js';
-import { SafeHtml, html, raw } from './lib/html.js';
+import { SafeHtml, raw } from './lib/html.js';
 import { fetchJson } from './lib/http.js';
 import { readPref, writePref } from './lib/prefs.js';
 import { createRefresher } from './lib/refresher.js';
@@ -16,8 +16,8 @@ import { POP_COORDS } from './data/pop-coords.js';
 import { createTranslator, detectLanguage } from './i18n/translate.js';
 import { GAMES, WEB_SERVICES } from './services.js';
 import { renderComponentGroups, renderOverview } from './ui/cloudflare-view.js';
-import { categoryLabel, renderLevelBadge, renderRegionState, renderTally } from './ui/common.js';
-import { renderMap } from './ui/map-view.js';
+import { categoryLabel, renderRegionState, renderTally } from './ui/common.js';
+import { renderMap, renderMarkerTooltip } from './ui/map-view.js';
 import { buildPaletteItems, renderPaletteOptions, searchPalette } from './ui/palette.js';
 import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
 import { shortcutFor, singleKeysOn } from './ui/shortcuts.js';
@@ -196,9 +196,9 @@ function applyStaticText() {
     }
   }
   const other = lang === 'en' ? 'es' : 'en';
-  languageButton.textContent = other.toUpperCase();
+  // The visible name is the accessible name (WCAG 2.5.3), in its own language.
+  languageButton.textContent = t('header.switchLanguage');
   languageButton.lang = other;
-  languageButton.setAttribute('aria-label', t('header.switchLanguage'));
   renderHeaderStatus();
   renderSingleKeysControl();
 }
@@ -426,10 +426,7 @@ byId('cf-map').addEventListener('pointerover', (event) => {
   const marker = markersById.get(String(markerAt(event.target)?.getAttribute('data-marker')));
   if (!marker) return;
   const tooltip = byId('map-tooltip');
-  replaceHtml(
-    tooltip,
-    html`<span class="map-tooltip-name">${marker.name}</span> ${renderLevelBadge(marker.level, { t })}`,
-  );
+  replaceHtml(tooltip, renderMarkerTooltip(marker, viewOptions()));
   tooltip.hidden = false;
   placeTooltip(tooltip, event);
 });
@@ -488,7 +485,7 @@ function applyShortcutHint() {
 /** Draws the matches, the highlighted option and the "No matches" status. */
 function renderPaletteResults() {
   const { results, active } = paletteState;
-  replaceHtml(byId('palette-results'), renderPaletteOptions(results, active));
+  replaceHtml(byId('palette-results'), renderPaletteOptions(results, active, { locale: lang }));
   paletteInput.setAttribute('aria-expanded', String(results.length > 0));
   if (results.length > 0) {
     paletteInput.setAttribute('aria-activedescendant', `palette-option-${active}`);

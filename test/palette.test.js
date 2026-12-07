@@ -52,3 +52,9 @@ test('renderPaletteOptions escapes labels and marks the active option', () => {
   assert.match(out, /id="palette-option-1"[^>]*aria-selected="true"/);
   assert.equal(String(renderPaletteOptions([], 0)), '');
 });
+test('renderPaletteOptions marks component names as English on a non-English page', () => {
+  const es = String(renderPaletteOptions([items[0], items[3]], 0, { locale: 'es' }));
+  assert.match(es, /id="palette-option-1"[^>]*><span class="palette-label" lang="en">/);
+  assert.doesNotMatch(es, /id="palette-option-0"[^>]*><span class="palette-label" lang/);
+  assert.doesNotMatch(String(renderPaletteOptions([items[3]], 0)), /lang=/);
+});

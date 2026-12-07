@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePopCode, project, buildMarkers } from '../src/core/map.js';
-import { renderMap } from '../src/ui/map-view.js';
+import { renderMap, renderMarkerTooltip } from '../src/ui/map-view.js';
 import { createTranslator } from '../src/i18n/translate.js';
 import { WORLD_PATH } from '../src/data/world-path.js';
 import { POP_COORDS } from '../src/data/pop-coords.js';
@@ -86,4 +86,11 @@ test('generated map data looks sane', () => {
     assert.match(code, /^[A-Z]{3}$/);
     assert.ok(Math.abs(lat) <= 90 && Math.abs(lon) <= 180, code);
   }
+});
+test('the marker tooltip names the place and its level, marking the name English', () => {
+  const [marker] = buildMarkers([c('1', 'Tokyo, Japan - (NRT)', 'outage')], coords).markers;
+  const es = String(renderMarkerTooltip(marker, { t: createTranslator('es'), locale: 'es' }));
+  assert.match(es, /<span class="map-tooltip-name" lang="en">Tokyo, Japan - \(NRT\)<\/span>/);
+  assert.match(es, /data-level="outage">Caída</);
+  assert.doesNotMatch(String(renderMarkerTooltip(marker, { t })), /lang=/);
 });

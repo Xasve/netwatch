@@ -40,9 +40,11 @@ test('service card exposes its level, links out safely and labels the link hones
   assert.match(out, /rel="noopener noreferrer"/);
   assert.match(out, />Official status page</);
   assert.ok(!out.includes('Operational'));
+  const site = { ...svc, linkLabel: 'link.officialSite' };
+  assert.match(s(renderServiceCard(site, unknown)), />Official site</);
   assert.match(
-    s(renderServiceCard({ ...svc, linkLabel: 'Official site' }, unknown)),
-    />Official site</,
+    s(renderServiceCard(site, unknown, { t: createTranslator('es') })),
+    />Sitio oficial</,
   );
 });
 test('service grid groups by category and has an empty state', () => {
@@ -234,4 +236,32 @@ test('an open Statuspage card shows its incidents as loading, failed with a retr
     /&lt;b&gt;Down&lt;\/b&gt;/,
   );
   assert.match(card([]), /No active incidents\./);
+});
+test('provider text is marked as English when the page is not', () => {
+  const t = createTranslator('es');
+  const summary = parseSummary(fixture);
+  const overview = s(renderOverview(summary, { ...opts, t, locale: 'es' }));
+  assert.match(overview, /<p class="incident-name" lang="en">/);
+  assert.match(overview, /<p class="overview-description" lang="en">/);
+  const groups = s(
+    renderComponentGroups([{ name: 'Asia', items: summary.components.slice(0, 1) }], {
+      t,
+      locale: 'es',
+    }),
+  );
+  assert.match(groups, /<span class="component-name" lang="en">/);
+  const card = (detailKey) =>
+    s(
+      renderServiceCard(
+        svc,
+        { level: 'degraded', label: '', detail: 'Minor outage', detailKey },
+        {
+          t,
+          locale: 'es',
+        },
+      ),
+    );
+  assert.match(card(undefined), /<p class="service-detail" lang="en">Minor outage/);
+  assert.doesNotMatch(card('detail.probeReachable'), /lang="en"/);
+  assert.doesNotMatch(s(renderOverview(summary, opts)), /lang="en"/);
 });

@@ -26,7 +26,7 @@ const en = {
   'header.refresh': 'Refresh',
   'header.refreshing': 'Refreshing…',
   'header.lastUpdated': 'Updated {time}',
-  'header.switchLanguage': 'Cambiar a español',
+  'header.switchLanguage': 'Español',
   'header.theme': 'Dark mode',
 
   'tabs.label': 'Status sources',
@@ -96,7 +96,7 @@ const es = {
   'level.degraded': 'Degradado',
   'level.outage': 'Caída',
   'level.maintenance': 'Mantenimiento',
-  'level.reachable': 'Accesible',
+  'level.reachable': 'Responde',
   'level.unknown': 'Desconocido',
   'tally.unverified': 'Sin verificar',
 
@@ -112,7 +112,7 @@ const es = {
   'header.refresh': 'Actualizar',
   'header.refreshing': 'Actualizando…',
   'header.lastUpdated': 'Actualizado {time}',
-  'header.switchLanguage': 'Switch to English',
+  'header.switchLanguage': 'English',
   'header.theme': 'Modo oscuro',
 
   'tabs.label': 'Fuentes de estado',

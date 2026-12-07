@@ -1,4 +1,5 @@
 import { html } from '../lib/html.js';
+import { providerLang } from './common.js';
 
 /** @typedef {import('../lib/html.js').SafeHtml} SafeHtml */
 /**
@@ -76,14 +77,17 @@ export function searchPalette(items, query, limit = 8) {
 }
 
 /**
- * The palette's listbox options. `active` is the highlighted index.
+ * The palette's listbox options. `active` is the highlighted index. Component names and
+ * groups come from Cloudflare in English, so they are marked as such on a non-English page.
  * @param {PaletteItem[]} results
  * @param {number} active
+ * @param {{locale?: string}} [opts]
  * @returns {SafeHtml}
  */
-export function renderPaletteOptions(results, active) {
-  return html`${results.map(
-    (item, i) =>
-      html`<li role="option" id="palette-option-${i}" class="palette-option" data-palette-index="${i}" aria-selected="${String(i === active)}"><span class="palette-label">${item.label}</span> <span class="palette-hint">${item.hint}</span></li>`,
-  )}`;
+export function renderPaletteOptions(results, active, { locale } = {}) {
+  const en = providerLang(locale);
+  return html`${results.map((item, i) => {
+    const lang = item.target.kind === 'component' ? en : null;
+    return html`<li role="option" id="palette-option-${i}" class="palette-option" data-palette-index="${i}" aria-selected="${String(i === active)}"><span class="palette-label"${lang}>${item.label}</span> <span class="palette-hint"${lang}>${item.hint}</span></li>`;
+  })}`;
 }

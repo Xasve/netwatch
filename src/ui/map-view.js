@@ -1,6 +1,6 @@
 import { html, raw } from '../lib/html.js';
 import { WORLD_PATH } from '../data/world-path.js';
-import { countLabel, defaultTranslate } from './common.js';
+import { countLabel, defaultTranslate, providerLang, renderLevelBadge } from './common.js';
 
 /** @typedef {import('../core/map.js').Marker} Marker */
 /** @typedef {import('../lib/html.js').SafeHtml} SafeHtml */
@@ -39,4 +39,14 @@ export function renderMap({ markers, unplaced }, { t = defaultTranslate, highlig
     ${unplaced > 0 ? html`<p class="map-unplaced">${countLabel(t, 'map.unplaced', unplaced)}</p>` : null}
   </figcaption>
 </figure>`;
+}
+
+/**
+ * The tooltip for a marker: the data center's name and its level.
+ * @param {Marker} marker
+ * @param {{t?: Translate, locale?: string}} [opts]
+ * @returns {SafeHtml}
+ */
+export function renderMarkerTooltip(marker, { t = defaultTranslate, locale } = {}) {
+  return html`<span class="map-tooltip-name"${providerLang(locale)}>${marker.name}</span> ${renderLevelBadge(marker.level, { t })}`;
 }

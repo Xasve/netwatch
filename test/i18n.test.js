@@ -40,6 +40,21 @@ test('every registry category and every level has a label in both languages', ()
   for (const lang of LANGUAGES)
     for (const k of keys) assert.equal(typeof MESSAGES[lang][k], 'string', `${lang}.${k}`);
 });
+test('every linkLabel in the registry is a message in both languages', () => {
+  const keys = new Set(['link.statusPage']);
+  for (const s of [...GAMES, ...WEB_SERVICES]) if (s.linkLabel) keys.add(s.linkLabel);
+  assert.ok(keys.size >= 2);
+  for (const lang of LANGUAGES)
+    for (const k of keys) assert.equal(typeof MESSAGES[lang][k], 'string', `${lang}.${k}`);
+});
+test('the language switch names the other language in that language', () => {
+  assert.equal(createTranslator('en')('header.switchLanguage'), 'Español');
+  assert.equal(createTranslator('es')('header.switchLanguage'), 'English');
+});
+test('Spanish says a probed site responds rather than calling it accessible', () => {
+  assert.equal(createTranslator('es')('level.reachable'), 'Responde');
+  for (const [k, v] of Object.entries(MESSAGES.es)) assert.doesNotMatch(v, /accesible/i, k);
+});
 test('an unreachable status API has its own detail in both languages', () => {
   assert.equal(
     createTranslator('en')('detail.statuspageUnreachable'),
