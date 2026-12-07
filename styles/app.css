@@ -1149,3 +1149,34 @@ details[open] > summary::before {
     padding-inline-start: var(--space-md);
   }
 }
+
+/* Contrast themes (forced colours) repaint backgrounds as Canvas and drop box-shadow, which
+   hid the chosen tab, filter and palette result and the disclosure chevrons. System colours
+   draw them instead. */
+@media (forced-colors: active) {
+  .tab::after,
+  .component-group > summary::before,
+  .service-head::before {
+    background: CanvasText;
+  }
+
+  .tab::after {
+    height: 3px;
+  }
+
+  .palette-option[aria-selected='true'],
+  [data-target-flash] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /* Filled, not outlined, so the focus outline still shows on a pressed button. */
+  .button[aria-pressed='true'],
+  .filter[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    outline-color: CanvasText;
+  }
+}
