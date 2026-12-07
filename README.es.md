@@ -52,7 +52,7 @@ Los atajos de una sola tecla nunca se activan mientras escribes en un campo, y p
 
 ## Cómo se determina el estado
 
-NetWatch consulta la API pública de estado de cada servicio cuando existe. Cloudflare y otros cinco servicios usan [Statuspage](https://www.atlassian.com/software/statuspage), que responde directamente al navegador. Los demás servicios no tienen una API de estado pública, así que NetWatch envía una sonda: una petición que solo puede decir si el sitio respondió.
+NetWatch consulta la API pública de estado de cada servicio cuando existe. Cloudflare y otros cinco servicios usan [Statuspage](https://www.atlassian.com/software/statuspage), que responde directamente al navegador. Los demás servicios no tienen una API de Statuspage, así que NetWatch envía una sonda: una petición que solo puede decir si el sitio respondió.
 
 | Estado            | Cuándo                                                                                | Cuenta como   |
 | ----------------- | ------------------------------------------------------------------------------------- | ------------- |

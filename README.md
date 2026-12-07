@@ -52,7 +52,7 @@ The single-key shortcuts never fire while you type in a field, and you can turn 
 
 ## How status is determined
 
-NetWatch asks each service's public status API when there is one. Cloudflare and five other services use [Statuspage](https://www.atlassian.com/software/statuspage), which answers browsers directly. The other services have no public status API, so NetWatch sends a probe: a request that can only tell whether the site answered at all.
+NetWatch asks each service's public status API when there is one. Cloudflare and five other services use [Statuspage](https://www.atlassian.com/software/statuspage), which answers browsers directly. The other services have no Statuspage API, so NetWatch sends a probe: a request that can only tell whether the site answered at all.
 
 | Status          | When                                                                             | Counted as   |
 | --------------- | -------------------------------------------------------------------------------- | ------------ |

@@ -169,7 +169,7 @@ test('renderers speak Spanish when given a Spanish translator', () => {
         { t },
       ),
     ),
-    /Sin API de estado pública\. El sitio responde\./,
+    /No se consulta ninguna API de estado\. El sitio responde\./,
   );
   assert.match(
     s(

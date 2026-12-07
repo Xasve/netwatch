@@ -24,7 +24,7 @@ const API_UNREACHABLE = Object.freeze({
 
 const PROBE_SETTLED = Object.freeze({
   level: /** @type {const} */ ('reachable'),
-  detail: 'No public status API. The site responds.',
+  detail: 'No status API is checked. The site responds.',
   detailKey: 'detail.probeReachable',
 });
 

@@ -92,7 +92,7 @@ const en = {
 
   'detail.statuspageFailed': 'Status API gave no usable answer.',
   'detail.statuspageUnreachable': 'Could not reach the status API.',
-  'detail.probeReachable': 'No public status API. The site responds.',
+  'detail.probeReachable': 'No status API is checked. The site responds.',
   'detail.probeUnreachable': 'Could not reach the site from this browser.',
 
   'footer.refresh': 'Refreshes automatically every 2 minutes.',
@@ -192,7 +192,7 @@ const es = {
 
   'detail.statuspageFailed': 'La API de estado no dio una respuesta útil.',
   'detail.statuspageUnreachable': 'No se pudo contactar la API de estado.',
-  'detail.probeReachable': 'Sin API de estado pública. El sitio responde.',
+  'detail.probeReachable': 'No se consulta ninguna API de estado. El sitio responde.',
   'detail.probeUnreachable': 'No se pudo contactar el sitio desde este navegador.',
 
   'footer.refresh': 'Se actualiza automáticamente cada 2 minutos.',

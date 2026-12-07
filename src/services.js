@@ -2,7 +2,7 @@
 
 // To add a service, append an entry below and run `npm test`: the registry test checks it.
 // - kind 'statuspage': `api` is the service's Statuspage `/api/v2/status.json` URL.
-// - kind 'probe': there is no public status API, so NetWatch only checks that `probeUrl`
+// - kind 'probe': there is no Statuspage API, so NetWatch only checks that `probeUrl`
 //   answers. Such a service shows "Reachable" at best, never "Operational".
 // - `link` is where the card sends people. When it is the service's homepage rather
 //   than a status page, set `linkLabel: 'link.officialSite'` (a message key in
