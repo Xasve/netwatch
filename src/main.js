@@ -120,21 +120,45 @@ function focusKey(element) {
   return `${scope}[data-action="${CSS.escape(action)}"]`;
 }
 
+/** The markup last written to each region. */
+const written = /** @type {WeakMap<HTMLElement, string>} */ (new WeakMap());
+
+/**
+ * Records, on each `<details data-disclosure>` just rendered, whether it is open. The
+ * `toggle` listener compares against it to tell the browser's own changes (find in page)
+ * from the ones a re-render or a click already accounts for.
+ * @param {HTMLElement} root
+ */
+function markKnownOpen(root) {
+  for (const details of root.querySelectorAll('[data-disclosure]')) {
+    details.setAttribute(
+      'data-known-open',
+      String(/** @type {HTMLDetailsElement} */ (details).open),
+    );
+  }
+}
+
 /**
  * Writes rendered markup into a region. Only `SafeHtml` is accepted, so a raw string
- * can never reach `innerHTML` by mistake. When focus was inside the region, it moves to
- * the same control in the new markup, or else to `fallback`, never to <body>. Restoring
- * focus never scrolls: a refresh must not move the page under the visitor.
+ * can never reach `innerHTML` by mistake.
+ * - Markup identical to the last write is skipped, so an unchanged error alert is not
+ *   announced again on every refresh, and nothing under the visitor moves.
+ * - When focus was inside the region, it moves to the same control in the new markup, or
+ *   else to `fallback`, never to <body>. Restoring focus never scrolls the page.
  * @param {HTMLElement} region
  * @param {SafeHtml} markup
  * @param {HTMLElement | null} [fallback]
  */
 function replaceHtml(region, markup, fallback = null) {
   if (!(markup instanceof SafeHtml)) throw new TypeError('expected SafeHtml');
+  const text = String(markup);
+  if (written.get(region) === text) return;
   const active = document.activeElement;
   const hadFocus = active !== null && active !== region && region.contains(active);
   const key = hadFocus ? focusKey(active) : null;
-  region.innerHTML = String(markup);
+  region.innerHTML = text;
+  written.set(region, text);
+  markKnownOpen(region);
   if (!hadFocus) return;
   const again = key === null ? null : /** @type {HTMLElement | null} */ (region.querySelector(key));
   (again ?? fallback)?.focus({ preventScroll: true });
@@ -333,13 +357,22 @@ function renderIncidentsFor(id) {
   replaceHtml(region, markup, /** @type {HTMLElement | null} */ (card?.querySelector('summary')));
 }
 
+/** The latest incidents request per service; answers to older requests are dropped. */
+const incidentLoads = /** @type {Map<string, symbol>} */ (new Map());
+
 /**
- * Loads the unresolved incidents of a Statuspage service into its card.
+ * Loads the unresolved incidents of a Statuspage service into its card. With `quiet`, what
+ * the card shows stays until the answer arrives (used by refreshes).
  * @param {Service} service
+ * @param {{quiet?: boolean}} [opts]
  */
-async function loadIncidents(service) {
-  state.incidents.set(service.id, 'loading');
-  renderIncidentsFor(service.id);
+async function loadIncidents(service, { quiet = false } = {}) {
+  const request = Symbol(service.id);
+  incidentLoads.set(service.id, request);
+  if (!quiet || !state.incidents.has(service.id)) {
+    state.incidents.set(service.id, 'loading');
+    renderIncidentsFor(service.id);
+  }
   /** @type {IncidentsEntry} */
   let entry;
   try {
@@ -347,8 +380,25 @@ async function loadIncidents(service) {
   } catch {
     entry = 'error';
   }
+  if (incidentLoads.get(service.id) !== request) return;
   state.incidents.set(service.id, entry);
   renderIncidentsFor(service.id);
+}
+
+/**
+ * Records that the visitor or the browser opened or closed a card or group, and loads the
+ * incidents of a Statuspage card that opens.
+ * @param {HTMLElement} details a `<details data-disclosure>`
+ * @param {boolean} open
+ */
+function recordToggle(details, open) {
+  const id = String(details.dataset.disclosure);
+  state.toggles.set(id, open);
+  details.setAttribute('data-known-open', String(open));
+  const service = id.startsWith('service:') ? SERVICES_BY_ID.get(id.slice(8)) : undefined;
+  if (open && service?.kind === 'statuspage' && !state.incidents.has(service.id)) {
+    loadIncidents(service);
+  }
 }
 
 /** Statuspage services whose card the visitor has open. */
@@ -371,11 +421,14 @@ const refresh = createRefresher(async () => {
   setBusy(true);
   renderHeaderStatus();
   try {
-    state.incidents.clear();
+    // Closed cards load fresh incidents when they open again; open ones reload quietly.
+    for (const id of state.incidents.keys()) {
+      if (state.toggles.get(`service:${id}`) !== true) state.incidents.delete(id);
+    }
     const outcomes = await Promise.allSettled([
       loadCloudflare(),
       ...SERVICE_REGIONS.map(loadServiceRegion),
-      ...openStatuspageCards().map(loadIncidents),
+      ...openStatuspageCards().map((service) => loadIncidents(service, { quiet: true })),
     ]);
     // The loaders handle network failures themselves; anything left is a bug worth seeing.
     for (const outcome of outcomes) {
@@ -390,13 +443,15 @@ const refresh = createRefresher(async () => {
 });
 
 /**
- * Filters the list to one data center. The code is searched with its brackets, as it
- * appears in the name: a bare "RIC" would also match "America" and "Africa".
- * @param {string} code
+ * Filters the list to one data center and opens its group. The code is searched with its
+ * brackets, as it appears in the name: a bare "RIC" would also match "America" and "Africa".
+ * @param {import('./core/map.js').Marker} marker
  */
-function showLocation(code) {
+function showLocation(marker) {
+  const component = state.summary?.components.find((c) => c.id === marker.id);
+  if (component) state.toggles.set(`group:${component.groupName}`, true);
   state.filter = 'all';
-  state.query = `(${code})`;
+  state.query = `(${marker.code})`;
   search.value = state.query;
   syncFilterControls();
   syncUrl();
@@ -590,7 +645,7 @@ document.addEventListener('click', (event) => {
   }
   const marker = markersById.get(String(markerAt(target)?.getAttribute('data-marker')));
   if (marker) {
-    showLocation(marker.code);
+    showLocation(marker);
     return;
   }
   const option = /** @type {HTMLElement | null} */ (target.closest('[data-palette-index]'));
@@ -608,18 +663,11 @@ document.addEventListener('click', (event) => {
     return;
   }
 
-  // Record what the visitor opens or closes, before the browser toggles it. The `toggle`
-  // event is not used: browsers also fire it when a re-render parses `<details open>`.
+  // Record what the visitor opens or closes, before the browser toggles it.
   const summary = target.closest('summary');
   const details = /** @type {HTMLDetailsElement | null} */ (summary?.parentElement ?? null);
   if (summary && details?.dataset.disclosure !== undefined) {
-    const id = details.dataset.disclosure;
-    const opening = !details.open;
-    state.toggles.set(id, opening);
-    const service = id.startsWith('service:') ? SERVICES_BY_ID.get(id.slice(8)) : undefined;
-    if (opening && service?.kind === 'statuspage' && !state.incidents.has(service.id)) {
-      loadIncidents(service);
-    }
+    recordToggle(details, !details.open);
     return;
   }
 
@@ -658,6 +706,20 @@ document.addEventListener('click', (event) => {
   const tab = /** @type {HTMLElement | null} */ (target.closest('[data-tab]'));
   if (tab) selectTab(/** @type {string} */ (tab.dataset.tab));
 });
+
+// Find in page and text fragments open a closed <details> without a click. `toggle` does
+// not bubble, so listen in the capture phase. Events whose state matches
+// `data-known-open` came from a re-render (parsing `<details open>`) or a recorded click.
+document.addEventListener(
+  'toggle',
+  (event) => {
+    const details = /** @type {HTMLDetailsElement} */ (event.target);
+    if (!(details instanceof HTMLElement) || details.dataset.disclosure === undefined) return;
+    if (details.getAttribute('data-known-open') === String(details.open)) return;
+    recordToggle(details, details.open);
+  },
+  true,
+);
 
 search.addEventListener('input', () => {
   state.query = search.value;
