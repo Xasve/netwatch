@@ -8,7 +8,9 @@
 export function truncate(text, max = 280) {
   if (typeof text !== 'string') return '';
   if (text.length <= max) return text;
-  return text.slice(0, max - 1).trimEnd() + '…';
+  // A cut between the two halves of an emoji would leave half a character.
+  const cut = text.slice(0, max - 1);
+  return (/[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut).trimEnd() + '…';
 }
 
 /**

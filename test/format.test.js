@@ -8,6 +8,11 @@ test('truncate cuts long text to max characters ending in an ellipsis', () => {
   assert.equal(out.length, 280);
   assert.ok(out.endsWith('…'));
 });
+test('truncate never leaves half an emoji', () => {
+  const out = truncate('a'.repeat(278) + '😀b', 280);
+  assert.ok(out.isWellFormed());
+  assert.equal(out, 'a'.repeat(278) + '…');
+});
 test('truncate returns an empty string for non-strings', () => assert.equal(truncate(null), ''));
 test('formatDateTime formats in the given locale and time zone', () => {
   assert.match(
