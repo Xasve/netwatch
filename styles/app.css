@@ -530,8 +530,11 @@ kbd {
   transition: opacity var(--dur-short) var(--ease-out);
 }
 
+/* A dimmed marker lets the pointer through to the lit ones under it. A click near it can
+   still pick it when nothing lit is near (markerForClick in src/main.js). */
 [data-marker][data-dim='true'] {
   opacity: 0.16;
+  pointer-events: none;
 }
 
 .marker-dot {
@@ -539,8 +542,6 @@ kbd {
 }
 
 .marker-ring {
-  /* The hollow centre still takes hover and clicks. */
-  pointer-events: all;
   fill: none;
   stroke: var(--color-muted);
   stroke-width: 0.7;

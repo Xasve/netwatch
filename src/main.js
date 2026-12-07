@@ -503,8 +503,9 @@ const markerAt = (/** @type {EventTarget | null} */ target) =>
 
 /**
  * The marker a click on the map means: the one under the pointer, or else the nearest one
- * within 12 px, since most dots are under 3 px wide on a phone. Dimmed markers only count
- * when nothing else is near.
+ * within 12 px, since most dots are under 3 px wide on a phone. Dimmed markers take no
+ * pointer (see app.css), so they only count when nothing lit is near. A hollow ring's
+ * centre is reached the same way.
  * @param {MouseEvent} event
  */
 function markerForClick(event) {
