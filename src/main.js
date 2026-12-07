@@ -919,9 +919,15 @@ renderAll();
 selectTab(tabFromHash(location.hash));
 refresh();
 
+/** Whether a timed refresh was skipped because the tab was hidden. */
+let missedTick = false;
+
 /** A timed refresh: skipped while the tab is hidden, and silent like every timed refresh. */
 function tickRefresh() {
-  if (document.visibilityState === 'hidden') return;
+  if (document.visibilityState === 'hidden') {
+    missedTick = true;
+    return;
+  }
   refresh();
 }
 
@@ -929,7 +935,8 @@ let refreshTimer = setInterval(tickRefresh, REFRESH_INTERVAL_MS);
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
-  if (!isStale(state.updatedAt, Date.now(), REFRESH_INTERVAL_MS)) return;
+  if (!missedTick && !isStale(state.updatedAt, Date.now(), REFRESH_INTERVAL_MS)) return;
+  missedTick = false;
   // Restart the interval so the next timed refresh is a full interval away,
   // never seconds after the refresh triggered by coming back to the tab.
   clearInterval(refreshTimer);
