@@ -116,6 +116,10 @@ function focusKey(element) {
   if (element.hasAttribute('data-service-link') && card) {
     return `[data-disclosure="${CSS.escape(String(card.dataset.disclosure))}"] [data-service-link]`;
   }
+  // The overview's links: both lead to the status page, so focus on "N more" may land on
+  // the first one, but it stays in the overview instead of jumping to the header.
+  const href = element.getAttribute('href');
+  if (element.tagName === 'A' && href !== null) return `a[href="${CSS.escape(href)}"]`;
   const action = element.getAttribute('data-action');
   if (action === null) return null;
   const owner = /** @type {HTMLElement | null} */ (element.closest('[data-incidents-for]'));
