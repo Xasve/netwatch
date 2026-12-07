@@ -1,3 +1,4 @@
+import { fold } from '../core/components.js';
 import { html } from '../lib/html.js';
 import { providerLang } from './common.js';
 
@@ -39,22 +40,18 @@ export function buildPaletteItems({ games, web, components }) {
   ];
 }
 
-/** Lower case without accents, so "SAO" finds "São". */
-const normalize = (/** @type {string} */ text) =>
-  text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
 /**
  * How well an item matches: 0 label starts with the query, 1 a word in the label does,
  * 2 the label contains it, 3 only the hint contains it, -1 no match.
  * @param {PaletteItem} item
- * @param {string} query normalized
+ * @param {string} query folded
  */
 function rank(item, query) {
-  const label = normalize(item.label);
+  const label = fold(item.label);
   if (label.startsWith(query)) return 0;
   if (label.split(/[^\p{L}\p{N}]+/u).some((word) => word.startsWith(query))) return 1;
   if (label.includes(query)) return 2;
-  return normalize(item.hint).includes(query) ? 3 : -1;
+  return fold(item.hint).includes(query) ? 3 : -1;
 }
 
 /**
@@ -66,7 +63,7 @@ function rank(item, query) {
  * @returns {PaletteItem[]}
  */
 export function searchPalette(items, query, limit = 8) {
-  const needle = normalize(query.trim());
+  const needle = fold(query.trim());
   if (needle === '') return [];
   return items
     .map((item, index) => ({ item, index, rank: rank(item, needle) }))

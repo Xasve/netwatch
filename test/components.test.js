@@ -18,6 +18,26 @@ test('filterComponents matches name or group, trimmed and case-insensitive', () 
   assert.deepEqual(ids(filterComponents(comps, { query: '  ASIA ' })), ['1', '2']);
   assert.deepEqual(ids(filterComponents(comps, { query: 'tok' })), ['1']);
 });
+test('filterComponents ignores accents in the query and the names', () => {
+  const cities = [
+    {
+      id: 'g',
+      name: 'São Paulo, Brazil - (GRU)',
+      groupName: 'Latin America',
+      level: 'operational',
+      updatedAt: null,
+    },
+    {
+      id: 'b',
+      name: 'Bogotá, Colombia - (BOG)',
+      groupName: 'Latin America',
+      level: 'operational',
+      updatedAt: null,
+    },
+  ];
+  assert.deepEqual(ids(filterComponents(cities, { query: 'sao paulo' })), ['g']);
+  assert.deepEqual(ids(filterComponents(cities, { query: 'BOGOTÁ' })), ['b']);
+});
 test('filterComponents combines level and query', () =>
   assert.deepEqual(ids(filterComponents(comps, { level: 'operational', query: 'asia' })), ['1']));
 test('filterComponents returns [] when nothing matches', () =>
