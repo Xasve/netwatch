@@ -215,6 +215,19 @@ function renderHeaderStatus() {
     : t('state.loading');
 }
 
+/**
+ * Tells screen readers the update time after a refresh the visitor asked for; the 2-minute
+ * refreshes stay silent. Emptying the status first makes a second refresh within the same
+ * minute, which writes the same text, still get announced.
+ */
+function announceUpdated() {
+  const status = byId('refresh-status');
+  status.textContent = '';
+  setTimeout(() => {
+    status.textContent = byId('last-updated').textContent;
+  }, 100);
+}
+
 /** Applies the language to <html lang>, every `data-i18n` element and the header. */
 function applyStaticText() {
   document.documentElement.lang = lang;
@@ -750,7 +763,7 @@ document.addEventListener('click', (event) => {
   }
 
   if (target.closest('[data-action="refresh"]')) {
-    refresh();
+    refresh().then(announceUpdated);
     return;
   }
   const retry = /** @type {HTMLElement | null} */ (
