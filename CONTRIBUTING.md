@@ -21,6 +21,8 @@ npm run dev
 
 The page runs at <http://localhost:8080>. There is no build step: edit a file and reload.
 
+The browser console lists failed requests, such as a 403 or a 405, from the sites NetWatch probes. That is expected: a probe only asks whether the site answers, and any answer means it is up.
+
 ## Before you open a pull request
 
 Run the same checks as CI:
