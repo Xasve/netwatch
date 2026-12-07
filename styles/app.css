@@ -1165,6 +1165,11 @@ details[open] > summary::before {
     height: 3px;
   }
 
+  /* The legend keeps its colours and shapes, as the map's markers do. */
+  .map-legend li::before {
+    forced-color-adjust: none;
+  }
+
   .palette-option[aria-selected='true'],
   [data-target-flash] {
     outline: 2px solid Highlight;
