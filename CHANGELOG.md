@@ -12,6 +12,7 @@ A rewrite for the public launch.
 - A jump palette (Ctrl+K or ⌘K) and single-key shortcuts (`/`, `1`, `2`, `3`) that can be turned off.
 - Spanish, alongside English, and a light theme, alongside dark, both following the system until the visitor chooses.
 - Shareable views: the status filter and the search are kept in the URL.
+- A search that ignores accents, taps that pick the nearest data center on a phone, and support for Windows contrast themes.
 - Unit tests with `node:test`, ESLint, Prettier and CI on Node 22 and 24.
 - A contributing guide, a code of conduct, a security policy and issue forms.
 
