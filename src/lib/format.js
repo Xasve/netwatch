@@ -12,6 +12,14 @@ export function truncate(text, max = 280) {
 }
 
 /**
+ * One formatter per locale and time zone. Building one costs far more than using it, and a
+ * render formats hundreds of dates.
+ * shortcut: a formatter keeps the system time zone it was built with, so a tab left open
+ * while the computer changes time zone shows the old one until it is reloaded.
+ */
+const formatters = /** @type {Map<string, Intl.DateTimeFormat>} */ (new Map());
+
+/**
  * Formats a date and time for display, or returns `null` when the value is missing or
  * not a valid date. Uses the visitor's locale and time zone unless told otherwise.
  * @param {unknown} value
@@ -22,9 +30,15 @@ export function formatDateTime(value, { locale, timeZone } = {}) {
   if (value == null) return null;
   const date = new Date(/** @type {any} */ (value));
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone,
-  }).format(date);
+  const key = `${locale}|${timeZone}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone,
+    });
+    formatters.set(key, formatter);
+  }
+  return formatter.format(date);
 }
