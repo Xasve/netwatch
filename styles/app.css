@@ -671,10 +671,23 @@ kbd {
   margin-bottom: 10px;
 }
 
-.group-count {
+.group-count,
+.group-problem {
   font-size: 12px;
   color: var(--muted);
   font-family: var(--mono);
+}
+
+.group-problem[data-level='outage'] {
+  color: var(--red);
+}
+
+.group-problem[data-level='degraded'] {
+  color: var(--yellow);
+}
+
+.group-problem[data-level='maintenance'] {
+  color: var(--blue);
 }
 
 .component-list {

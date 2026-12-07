@@ -1,4 +1,4 @@
-/** @typedef {import('../core/types.js').Component} Component */
+/** @typedef {import('../core/types.js').Filter} Filter */
 
 /**
  * Whether a card or group is open: what the visitor chose wins, otherwise `fallback`.
@@ -12,11 +12,12 @@ export function isOpen(toggles, id, fallback) {
 }
 
 /**
- * Groups start open when a search is active or when any item has a problem.
- * @param {Pick<Component, 'level'>[]} items
- * @param {string} query
+ * Groups start closed; they start open only while a search or a status filter is active,
+ * so the visitor sees what matched. A problem alone does not open a group: its summary
+ * already counts the problems.
+ * @param {{query?: string, filter?: Filter}} view
  * @returns {boolean}
  */
-export function defaultGroupOpen(items, query) {
-  return query.trim() !== '' || items.some((item) => item.level !== 'operational');
+export function defaultGroupOpen({ query = '', filter = 'all' }) {
+  return query.trim() !== '' || filter !== 'all';
 }

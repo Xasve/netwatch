@@ -250,7 +250,7 @@ function renderComponents() {
     'cf-components',
     renderComponentGroups(
       groupBy(visible, (c) => c.groupName),
-      { ...viewOptions(), toggles: state.toggles, query: state.query },
+      { ...viewOptions(), toggles: state.toggles, query: state.query, filter: state.filter },
     ),
     search,
   );

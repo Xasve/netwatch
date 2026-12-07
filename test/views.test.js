@@ -190,7 +190,7 @@ test('category headings are translated, and an unknown category shows its own na
 const tagOf = (out, id) =>
   out.match(new RegExp(`<details[^>]*data-disclosure="${id}"[^>]*>`))?.[0] ?? '';
 const isOpenTag = (tag) => /\sopen(?=[\s>=])/.test(tag);
-test('groups with problems render open, all-operational groups closed, and toggles win', () => {
+test('groups render closed by default, open under a search or filter, and toggles win', () => {
   const asia = {
     name: 'Asia',
     items: [{ id: '1', name: 'Tokyo', groupName: 'Asia', level: 'outage', updatedAt: null }],
@@ -203,8 +203,16 @@ test('groups with problems render open, all-operational groups closed, and toggl
   assert.ok(tagOf(out, 'group:Europe'));
   assert.deepEqual(
     [isOpenTag(tagOf(out, 'group:Asia')), isOpenTag(tagOf(out, 'group:Europe'))],
-    [true, false],
+    [false, false],
   );
+  const searched = s(renderComponentGroups([asia], { query: 'tok' }));
+  assert.equal(isOpenTag(tagOf(searched, 'group:Asia')), true);
+  const filtered = s(renderComponentGroups([asia], { filter: 'outage' }));
+  assert.equal(isOpenTag(tagOf(filtered, 'group:Asia')), true);
+  const closedByVisitor = s(
+    renderComponentGroups([asia], { query: 'tok', toggles: new Map([['group:Asia', false]]) }),
+  );
+  assert.equal(isOpenTag(tagOf(closedByVisitor, 'group:Asia')), false);
   const forced = s(
     renderComponentGroups([eu], { toggles: new Map([['group:Europe', true]]), query: '' }),
   );
@@ -264,4 +272,40 @@ test('provider text is marked as English when the page is not', () => {
   assert.match(card(undefined), /<p class="service-detail" lang="en">Minor outage/);
   assert.doesNotMatch(card('detail.probeReachable'), /lang="en"/);
   assert.doesNotMatch(s(renderOverview(summary, opts)), /lang="en"/);
+});
+test('group summaries count problems by level, in singular or plural, leaving out zeros', () => {
+  const comp = (id, level) => ({ id, name: id, groupName: 'Asia', level, updatedAt: null });
+  const items = [
+    comp('a', 'operational'),
+    comp('b', 'degraded'),
+    comp('c', 'degraded'),
+    comp('d', 'maintenance'),
+    comp('e', 'outage'),
+  ];
+  const summaryText = (out) =>
+    /<summary>([\s\S]*?)<\/summary>/
+      .exec(out)[1]
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const en = summaryText(s(renderComponentGroups([{ name: 'Asia', items }])));
+  assert.match(en, /^Asia 5 components 1 outage 2 degraded 1 in maintenance\b/);
+  assert.doesNotMatch(en, /not verified|\b0 /);
+  assert.doesNotMatch(en, /[·–—]| - /);
+  const es = summaryText(
+    s(renderComponentGroups([{ name: 'Asia', items }], { t: createTranslator('es') })),
+  );
+  assert.match(es, /^Asia 5 componentes 1 caída 2 degradados 1 en mantenimiento\b/);
+  const calm = summaryText(
+    s(renderComponentGroups([{ name: 'Asia', items: [comp('a', 'operational')] }])),
+  );
+  assert.equal(calm, 'Asia 1 component Operational');
+  const plural = summaryText(
+    s(
+      renderComponentGroups([
+        { name: 'Asia', items: [comp('a', 'outage'), comp('b', 'outage'), comp('c', 'unknown')] },
+      ]),
+    ),
+  );
+  assert.match(plural, /3 components 2 outages 1 not verified/);
 });

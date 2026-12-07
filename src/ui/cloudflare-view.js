@@ -21,6 +21,28 @@ import { defaultGroupOpen, isOpen } from './disclosure.js';
 /** @typedef {import('./common.js').DateOptions} DateOptions */
 /** @typedef {DateOptions & {t: Translate}} ViewOptions */
 
+/** Problem counts in a group summary, most severe first: [tally key, data-level]. */
+const GROUP_PROBLEMS = /** @type {const} */ ([
+  ['outage', 'outage'],
+  ['degraded', 'degraded'],
+  ['maintenance', 'maintenance'],
+  ['unverified', 'unknown'],
+]);
+
+/**
+ * "1 outage 2 degraded" for a group, as separate elements; levels with no components are
+ * left out.
+ * @param {Component[]} items
+ * @param {Translate} t
+ */
+function renderGroupProblems(items, t) {
+  const tally = tallyLevels(items.map((c) => c.level));
+  return GROUP_PROBLEMS.filter(([key]) => tally[key] > 0).map(
+    ([key, level]) =>
+      html`<span class="group-problem" data-level="${level}">${countLabel(t, `group.${key}`, tally[key])}</span>`,
+  );
+}
+
 /** How many scheduled maintenances the overview lists before linking out. */
 const MAINTENANCE_SHOWN = 5;
 
@@ -127,15 +149,15 @@ function renderComponent(component, opts) {
 
 /**
  * One expandable section per group, or an empty state that offers to clear the filters.
- * Groups with problems or under an active search start open; `toggles` (what the
- * visitor opened or closed) wins over that.
+ * Groups start closed, or open under an active search or status filter; `toggles` (what
+ * the visitor opened or closed) wins over that. Each summary counts the group's problems.
  * @param {Array<{name: string, items: Component[]}>} groups
- * @param {{t?: Translate, toggles?: Map<string, boolean>, query?: string} & DateOptions} [opts]
+ * @param {{t?: Translate, toggles?: Map<string, boolean>, query?: string, filter?: import('../core/types.js').Filter} & DateOptions} [opts]
  * @returns {SafeHtml}
  */
 export function renderComponentGroups(
   groups,
-  { locale, timeZone, t = defaultTranslate, toggles = new Map(), query = '' } = {},
+  { locale, timeZone, t = defaultTranslate, toggles = new Map(), query = '', filter = 'all' } = {},
 ) {
   if (groups.length === 0) {
     return renderRegionState('empty', t('components.empty'), {
@@ -145,12 +167,13 @@ export function renderComponentGroups(
   const opts = { locale, timeZone, t };
   return html`${groups.map((group) => {
     const id = `group:${group.name}`;
-    const open = isOpen(toggles, id, defaultGroupOpen(group.items, query));
+    const open = isOpen(toggles, id, defaultGroupOpen({ query, filter }));
     const n = group.items.length;
     return html`<details class="component-group" data-disclosure="${id}"${openAttribute(open)}>
   <summary>
     <h3${providerLang(locale)}>${group.name}</h3>
     <span class="group-count">${countLabel(t, 'group.count', n)}</span>
+    ${renderGroupProblems(group.items, t)}
     ${renderLevelBadge(worstLevel(group.items.map((c) => c.level)), opts)}
   </summary>
   <ul class="component-list">${group.items.map((c) => renderComponent(c, opts))}</ul>
