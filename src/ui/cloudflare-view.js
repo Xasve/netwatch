@@ -1,6 +1,7 @@
 import { html, raw } from '../lib/html.js';
 import { tallyLevels, worstLevel } from '../core/status.js';
 import {
+  countLabel,
   defaultTranslate,
   renderLevelBadge,
   renderRegionState,
@@ -85,7 +86,7 @@ export function renderOverview(summary, { statusPageUrl, locale, timeZone, t = d
     <p class="overview-description">${summary.description || t(`level.${level}`)}</p>
     ${externalLink(statusPageUrl, t('link.statusPage'))}
   </div>
-  <p class="overview-count">${t('overview.monitoring', { n: components.length })}</p>
+  <p class="overview-count">${countLabel(t, 'overview.monitoring', components.length)}</p>
   ${renderTally(tallyLevels(components.map((c) => c.level)), opts)}
   <section class="incidents">
     <h3>${t('overview.incidents', { n: incidents.length })}</h3>
@@ -143,7 +144,7 @@ export function renderComponentGroups(
     return html`<details class="component-group" data-disclosure="${id}"${openAttribute(open)}>
   <summary>
     <h3>${group.name}</h3>
-    <span class="group-count">${n === 1 ? t('group.countOne') : t('group.count', { n })}</span>
+    <span class="group-count">${countLabel(t, 'group.count', n)}</span>
     ${renderLevelBadge(worstLevel(group.items.map((c) => c.level)), opts)}
   </summary>
   <ul class="component-list">${group.items.map((c) => renderComponent(c, opts))}</ul>

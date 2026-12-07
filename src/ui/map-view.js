@@ -1,6 +1,6 @@
 import { html, raw } from '../lib/html.js';
 import { WORLD_PATH } from '../data/world-path.js';
-import { defaultTranslate } from './common.js';
+import { countLabel, defaultTranslate } from './common.js';
 
 /** @typedef {import('../core/map.js').Marker} Marker */
 /** @typedef {import('../lib/html.js').SafeHtml} SafeHtml */
@@ -30,13 +30,13 @@ function renderMarker(marker, highlight) {
 export function renderMap({ markers, unplaced }, { t = defaultTranslate, highlight = null } = {}) {
   return html`<figure class="map">
   <svg viewBox="0 0 360 180" role="img">
-    <title>${t('map.title', { n: markers.length })}</title>
+    <title>${countLabel(t, 'map.title', markers.length)}</title>
     <path class="map-land" d="${WORLD_PATH}" />
     ${markers.map((m) => renderMarker(m, highlight))}
   </svg>
   <figcaption>
     <ul class="map-legend">${LEGEND.map((level) => html`<li data-level="${level}">${t(`level.${level}`)}</li>`)}</ul>
-    ${unplaced > 0 ? html`<p class="map-unplaced">${t('map.unplaced', { n: unplaced })}</p>` : null}
+    ${unplaced > 0 ? html`<p class="map-unplaced">${countLabel(t, 'map.unplaced', unplaced)}</p>` : null}
   </figcaption>
 </figure>`;
 }

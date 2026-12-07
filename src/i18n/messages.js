@@ -50,6 +50,7 @@ const en = {
   'services.empty': 'No services configured.',
 
   'overview.monitoring': 'Monitoring {n} components',
+  'overview.monitoringOne': 'Monitoring 1 component',
   'overview.incidents': 'Active incidents ({n})',
   'overview.noIncidents': 'No active incidents.',
   'overview.maintenance': 'Scheduled maintenance ({n})',
@@ -61,7 +62,9 @@ const en = {
   'incidents.loading': 'Loading incidents…',
   'incidents.error': 'Could not load incidents.',
   'map.title': 'Map of {n} Cloudflare data centers',
+  'map.titleOne': 'Map of 1 Cloudflare data center',
   'map.unplaced': '{n} locations not shown on the map',
+  'map.unplacedOne': '1 location not shown on the map',
 
   'palette.open': 'Jump to',
   'palette.label': 'Jump to a service or component',
@@ -132,6 +135,7 @@ const es = {
   'services.empty': 'No hay servicios configurados.',
 
   'overview.monitoring': 'Monitoreando {n} componentes',
+  'overview.monitoringOne': 'Monitoreando 1 componente',
   'overview.incidents': 'Incidentes activos ({n})',
   'overview.noIncidents': 'No hay incidentes activos.',
   'overview.maintenance': 'Mantenimiento programado ({n})',
@@ -143,7 +147,9 @@ const es = {
   'incidents.loading': 'Cargando incidentes…',
   'incidents.error': 'No se pudieron cargar los incidentes.',
   'map.title': 'Mapa de {n} centros de datos de Cloudflare',
+  'map.titleOne': 'Mapa de 1 centro de datos de Cloudflare',
   'map.unplaced': '{n} ubicaciones no aparecen en el mapa',
+  'map.unplacedOne': '1 ubicación no se muestra en el mapa',
 
   'palette.open': 'Ir a',
   'palette.label': 'Ir a un servicio o componente',

@@ -12,8 +12,11 @@ import { SEVERITY } from './status.js';
  * @property {number} y
  */
 
-/** Cloudflare names data centers `City, Country - (IATA)`. */
-const POP_CODE = /\(([A-Z]{3})\)\s*$/;
+/**
+ * Cloudflare names data centers `City, Country - (IATA)`. The ` - ` matters: products
+ * such as "Data Loss Prevention (DLP)" also end in three capitals in brackets.
+ */
+const POP_CODE = / - \(([A-Z]{3})\)\s*$/;
 
 /**
  * The IATA code at the end of a component name, or `null` when there is none.

@@ -15,6 +15,10 @@ test('parsePopCode reads the IATA code at the end of a component name', () => {
   assert.equal(parsePopCode('API'), null);
   assert.equal(parsePopCode('Lima - (lim)'), null);
 });
+test('parsePopCode ignores product names that end in an acronym', () => {
+  assert.equal(parsePopCode('Data Loss Prevention (DLP)'), null);
+  assert.equal(parsePopCode('Cloud Network Interconnect (CNI)'), null);
+});
 test('project maps the corners and centre of a 360x180 plane', () => {
   assert.deepEqual(
     [project(0, 0), project(90, -180), project(-90, 180)],
@@ -60,8 +64,20 @@ test('renderMap labels the figure, marks levels and dims markers outside the hig
   assert.doesNotMatch(out, /data-marker="1"[^>]*data-dim/);
 });
 test('renderMap says how many locations it could not place', () => {
-  assert.match(String(renderMap({ markers: [], unplaced: 3 }, { t })), /3/);
+  assert.match(
+    String(renderMap({ markers: [], unplaced: 3 }, { t })),
+    /<p class="map-unplaced">3 locations not shown on the map<\/p>/,
+  );
   assert.doesNotMatch(String(renderMap({ markers: [], unplaced: 0 }, { t })), /not shown/i);
+});
+test('renderMap uses singular forms for one location', () => {
+  const one = buildMarkers([c('1', 'Tokyo - (NRT)', 'outage')], coords);
+  const out = String(renderMap({ ...one, unplaced: 1 }, { t }));
+  assert.match(out, /<title>Map of 1 Cloudflare data center<\/title>/);
+  assert.match(out, />1 location not shown on the map</);
+  const es = String(renderMap({ ...one, unplaced: 1 }, { t: createTranslator('es') }));
+  assert.match(es, /<title>Mapa de 1 centro de datos de Cloudflare<\/title>/);
+  assert.match(es, />1 ubicación no se muestra en el mapa</);
 });
 test('generated map data looks sane', () => {
   assert.ok(WORLD_PATH.startsWith('M'));

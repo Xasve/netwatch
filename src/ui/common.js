@@ -25,6 +25,17 @@ export function categoryLabel(t, category) {
 }
 
 /**
+ * A count message with its singular form: `${key}One` when `n` is 1, else `key` with `{n}`.
+ * @param {Translate} t
+ * @param {string} key
+ * @param {number} n
+ * @returns {string}
+ */
+export function countLabel(t, key, n) {
+  return n === 1 ? t(`${key}One`) : t(key, { n });
+}
+
+/**
  * Translates a message whose placeholders hold markup, such as a `<time>` element.
  * The message text is escaped; `SafeHtml` params go in as they are.
  * @param {Translate} t

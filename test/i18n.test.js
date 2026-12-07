@@ -50,3 +50,14 @@ test('an unreachable status API has its own detail in both languages', () => {
     'No se pudo contactar la API de estado.',
   );
 });
+test('every singular form pairs with a plural that takes {n}', () => {
+  const singular = Object.keys(MESSAGES.en).filter((k) => k.endsWith('One'));
+  assert.ok(singular.length >= 4);
+  for (const k of singular) {
+    const plural = k.slice(0, -3);
+    for (const lang of LANGUAGES) {
+      assert.match(MESSAGES[lang][plural], /\{n\}/, `${lang}.${plural}`);
+      assert.doesNotMatch(MESSAGES[lang][k], /\{n\}/, `${lang}.${k}`);
+    }
+  }
+});
