@@ -72,6 +72,9 @@ const en = {
   'palette.noMatches': 'No matches',
   'palette.help':
     'Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2 or 3 switch tabs.',
+  'palette.helpOff': 'Arrow keys choose, Enter jumps and Esc closes. Single-key shortcuts are off.',
+  'palette.singleKeysOff': 'Turn off single-key shortcuts',
+  'palette.singleKeysOn': 'Turn on single-key shortcuts',
 
   'link.statusPage': 'Official status page',
   'link.officialSite': 'Official site',
@@ -157,6 +160,10 @@ const es = {
   'palette.noMatches': 'Sin resultados',
   'palette.help':
     'Las flechas eligen, Enter abre y Esc cierra. Fuera de un campo de texto, / busca y 1, 2 o 3 cambian de pestaña.',
+  'palette.helpOff':
+    'Las flechas eligen, Enter abre y Esc cierra. Los atajos de una sola tecla están desactivados.',
+  'palette.singleKeysOff': 'Desactivar los atajos de una sola tecla',
+  'palette.singleKeysOn': 'Activar los atajos de una sola tecla',
 
   'link.statusPage': 'Página de estado oficial',
   'link.officialSite': 'Sitio oficial',

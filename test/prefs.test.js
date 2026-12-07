@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readPref, writePref } from '../src/lib/prefs.js';
+import { singleKeysOn } from '../src/ui/shortcuts.js';
 
 const memory = () => {
   const m = new Map();
@@ -24,4 +25,11 @@ test('prefs never throw when storage is unavailable', () => {
   assert.equal(readPref('netwatch.lang', broken), null);
   assert.doesNotThrow(() => writePref('netwatch.lang', 'es', broken));
   assert.equal(readPref('netwatch.lang', undefined), null);
+});
+test('the single-key shortcuts choice is remembered and defaults to on', () => {
+  const s = memory();
+  assert.equal(singleKeysOn(readPref('netwatch.shortcuts', s)), true);
+  writePref('netwatch.shortcuts', 'off', s);
+  assert.equal(singleKeysOn(readPref('netwatch.shortcuts', s)), false);
+  assert.equal(singleKeysOn(readPref('netwatch.shortcuts', broken)), true);
 });

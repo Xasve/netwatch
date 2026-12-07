@@ -278,9 +278,14 @@
       />
       <ul id="palette-results" role="listbox" aria-labelledby="palette-title"></ul>
       <p id="palette-status" class="palette-status" role="status"></p>
-      <p class="palette-help" data-i18n="palette.help">
-        Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2 or
-        3 switch tabs.
+      <p class="palette-help">
+        <span id="palette-help-text">
+          Arrow keys choose, Enter jumps and Esc closes. Outside a text field, / searches and 1, 2
+          or 3 switch tabs.
+        </span>
+        <button type="button" class="link-button" data-action="toggle-single-keys">
+          Turn off single-key shortcuts
+        </button>
       </p>
     </dialog>
   </body>

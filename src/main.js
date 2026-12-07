@@ -20,7 +20,7 @@ import { categoryLabel, renderLevelBadge, renderRegionState, renderTally } from 
 import { renderMap } from './ui/map-view.js';
 import { buildPaletteItems, renderPaletteOptions, searchPalette } from './ui/palette.js';
 import { renderServiceGrid, renderServiceIncidents } from './ui/services-view.js';
-import { shortcutFor } from './ui/shortcuts.js';
+import { shortcutFor, singleKeysOn } from './ui/shortcuts.js';
 import { TABS, nextTabIndex, tabFromHash } from './ui/tabs.js';
 import { THEMES, resolveTheme, toggleTheme } from './ui/theme.js';
 import { readViewState, writeViewState } from './ui/view-state.js';
@@ -83,6 +83,9 @@ const paletteState = {
   results: [],
   active: 0,
 };
+
+/** Whether `/` and 1 to 3 work. The visitor can turn them off in the palette. */
+let singleKeys = singleKeysOn(readPref('netwatch.shortcuts'));
 
 const platform = /** @type {any} */ (navigator).userAgentData?.platform ?? navigator.platform;
 const IS_MAC = /mac/i.test(platform);
@@ -197,6 +200,22 @@ function applyStaticText() {
   languageButton.lang = other;
   languageButton.setAttribute('aria-label', t('header.switchLanguage'));
   renderHeaderStatus();
+  renderSingleKeysControl();
+}
+
+/** The palette's help line and its switch follow whether single-key shortcuts are on. */
+function renderSingleKeysControl() {
+  byId('palette-help-text').textContent = t(singleKeys ? 'palette.help' : 'palette.helpOff');
+  const button = /** @type {HTMLElement} */ (
+    document.querySelector('[data-action="toggle-single-keys"]')
+  );
+  button.textContent = t(singleKeys ? 'palette.singleKeysOff' : 'palette.singleKeysOn');
+}
+
+function toggleSingleKeys() {
+  singleKeys = !singleKeys;
+  writePref('netwatch.shortcuts', singleKeys ? 'on' : 'off');
+  renderSingleKeysControl();
 }
 
 /** The markers on the map, by component id, for the tooltip and clicks. */
@@ -587,6 +606,10 @@ document.addEventListener('click', (event) => {
     openPalette();
     return;
   }
+  if (target.closest('[data-action="toggle-single-keys"]')) {
+    toggleSingleKeys();
+    return;
+  }
 
   // Record what the visitor opens or closes, before the browser toggles it. The `toggle`
   // event is not used: browsers also fire it when a re-render parses `<details open>`.
@@ -702,6 +725,7 @@ document.addEventListener('keydown', (event) => {
     metaKey: event.metaKey,
     altKey: event.altKey,
     targetIsEditable: target.closest('input, textarea, select, [contenteditable="true"]') !== null,
+    singleKeys,
   });
   if (action === null) return;
   if (action === 'close') {
