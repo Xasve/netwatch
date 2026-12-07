@@ -8,7 +8,7 @@ test('truncate cuts long text to max characters ending in an ellipsis', () => {
   assert.equal(out.length, 280);
   assert.ok(out.endsWith('…'));
 });
-test('truncate never leaves half an emoji', () => {
+test('truncate never leaves half a surrogate pair', () => {
   const out = truncate('a'.repeat(278) + '😀b', 280);
   assert.ok(out.isWellFormed());
   assert.equal(out, 'a'.repeat(278) + '…');
