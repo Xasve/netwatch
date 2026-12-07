@@ -539,6 +539,8 @@ kbd {
 }
 
 .marker-ring {
+  /* The hollow centre still takes hover and clicks. */
+  pointer-events: all;
   fill: none;
   stroke: var(--color-muted);
   stroke-width: 0.7;

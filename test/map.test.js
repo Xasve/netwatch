@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePopCode, project, buildMarkers } from '../src/core/map.js';
+import { parsePopCode, project, buildMarkers, nearestMarker } from '../src/core/map.js';
 import { renderMap, renderMarkerTooltip } from '../src/ui/map-view.js';
 import { createTranslator } from '../src/i18n/translate.js';
 import { WORLD_PATH } from '../src/data/world-path.js';
@@ -119,4 +119,24 @@ test('markers differ in shape as well as colour, and the legend lists each level
   for (const level of ['operational', 'degraded', 'outage', 'maintenance']) {
     assert.match(out, new RegExp(`<li data-level="${level}">`));
   }
+});
+
+test('nearestMarker picks the closest marker within the radius', () => {
+  const at = (/** @type {string} */ id, /** @type {number} */ x, /** @type {number} */ y) => ({
+    id,
+    name: id,
+    code: id,
+    level: /** @type {const} */ ('operational'),
+    x,
+    y,
+  });
+  const markers = [at('a', 10, 10), at('b', 14, 10), at('c', 14, 10)];
+  assert.equal(nearestMarker(markers, { x: 11, y: 10 }, 3)?.id, 'a');
+  assert.equal(
+    nearestMarker(markers, { x: 13, y: 10 }, 3)?.id,
+    'c',
+    'a tie goes to the one on top',
+  );
+  assert.equal(nearestMarker(markers, { x: 30, y: 30 }, 3), null);
+  assert.equal(nearestMarker([], { x: 0, y: 0 }, 3), null);
 });

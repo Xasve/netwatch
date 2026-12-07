@@ -62,3 +62,24 @@ export function buildMarkers(components, coords) {
   markers.sort((a, b) => SEVERITY[a.level] - SEVERITY[b.level]);
   return { markers, unplaced };
 }
+
+/**
+ * The marker nearest to a point, if it is within `radius`; otherwise `null`. On a tie the
+ * later marker wins, since it is drawn on top. Lets a tap near a tiny dot still pick it.
+ * @param {Marker[]} markers
+ * @param {{x: number, y: number}} point in map coordinates
+ * @param {number} radius in map coordinates
+ * @returns {Marker | null}
+ */
+export function nearestMarker(markers, { x, y }, radius) {
+  let nearest = null;
+  let best = radius;
+  for (const marker of markers) {
+    const distance = Math.hypot(marker.x - x, marker.y - y);
+    if (distance <= best) {
+      nearest = marker;
+      best = distance;
+    }
+  }
+  return nearest;
+}

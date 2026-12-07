@@ -9,7 +9,7 @@ import { readPref, writePref } from './lib/prefs.js';
 import { createRefresher } from './lib/refresher.js';
 import { checkServices } from './core/check-service.js';
 import { filterComponents } from './core/components.js';
-import { buildMarkers, parsePopCode } from './core/map.js';
+import { buildMarkers, nearestMarker, parsePopCode } from './core/map.js';
 import { tallyLevels } from './core/status.js';
 import { incidentsUrl, parseIncidents, parseSummary } from './core/statuspage.js';
 import { POP_COORDS } from './data/pop-coords.js';
@@ -255,6 +255,8 @@ function toggleSingleKeys() {
 
 /** The markers on the map, by component id, for the tooltip and clicks. */
 let markersById = /** @type {Map<string, import('./core/map.js').Marker>} */ (new Map());
+/** The markers a filter or search left undimmed, or `null` when none is active. */
+let mapHighlight = /** @type {Set<string> | null} */ (null);
 
 /**
  * Draws the map. Only data centers (names that end in an IATA code) are mapped, so
@@ -268,6 +270,7 @@ function renderMapRegion(summary, highlight) {
     POP_COORDS,
   );
   markersById = new Map(model.markers.map((m) => [m.id, m]));
+  mapHighlight = highlight;
   // The marker under the tooltip may be gone or changed.
   if (setHtml('cf-map', renderMap(model, { t, highlight }))) hideTooltip();
 }
@@ -275,6 +278,7 @@ function renderMapRegion(summary, highlight) {
 /** @param {SafeHtml} markup a loading or error state for the map */
 function renderMapState(markup) {
   markersById = new Map();
+  mapHighlight = null;
   hideTooltip();
   setHtml('cf-map', markup);
 }
@@ -497,6 +501,24 @@ function placeTooltip(tooltip, event) {
 const markerAt = (/** @type {EventTarget | null} */ target) =>
   target instanceof Element ? target.closest('[data-marker]') : null;
 
+/**
+ * The marker a click on the map means: the one under the pointer, or else the nearest one
+ * within 12 px, since most dots are under 3 px wide on a phone. Dimmed markers only count
+ * when nothing else is near.
+ * @param {MouseEvent} event
+ */
+function markerForClick(event) {
+  const hit = markersById.get(String(markerAt(event.target)?.getAttribute('data-marker')));
+  const svg = event.target instanceof Element ? event.target.closest('#cf-map svg') : null;
+  const toMap = svg instanceof SVGSVGElement ? svg.getScreenCTM()?.inverse() : null;
+  if (hit || !toMap) return hit;
+  const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(toMap);
+  const radius = 12 * toMap.a;
+  const all = [...markersById.values()];
+  const lit = mapHighlight ? all.filter((m) => mapHighlight?.has(m.id)) : all;
+  return nearestMarker(lit, point, radius) ?? nearestMarker(all, point, radius) ?? undefined;
+}
+
 /** Pending hide of the tooltip after the pointer leaves a marker. */
 let tooltipTimer = 0;
 
@@ -698,7 +720,7 @@ document.addEventListener('click', (event) => {
     if (onBackdrop(event)) palette.close();
     return;
   }
-  const marker = markersById.get(String(markerAt(target)?.getAttribute('data-marker')));
+  const marker = markerForClick(event);
   if (marker) {
     showLocation(marker);
     return;
