@@ -277,6 +277,7 @@ export function validateServices(services) {
   const seen = new Set();
   for (const s of services) {
     const report = (/** @type {string} */ problem) => problems.push(`${s.id}: ${problem}`);
+    if (!isFilled(s.id)) report('missing id');
     if (!isFilled(s.name)) report('missing name');
     if (!isFilled(s.category)) report('missing category');
     if (s.kind !== 'statuspage' && s.kind !== 'probe') report('kind must be statuspage or probe');

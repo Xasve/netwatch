@@ -47,6 +47,14 @@ test('links must be https', () =>
   assert.deepEqual(validateServices([{ ...base, link: 'http://x.test' }]), [
     'g: link must be an https URL',
   ]));
+test('an id is required', () =>
+  assert.deepEqual(
+    validateServices([
+      { ...base, id: undefined },
+      { ...base, id: ' ' },
+    ]),
+    ['undefined: missing id', ' : missing id'],
+  ));
 test('name, category and kind are required', () => {
   assert.deepEqual(validateServices([{ ...base, name: '', category: '', kind: 'ping' }]), [
     'g: missing name',
