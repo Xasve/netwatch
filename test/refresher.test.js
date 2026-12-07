@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRefresher } from '../src/lib/refresher.js';
+import { createRefresher, isStale } from '../src/lib/refresher.js';
 
 test('overlapping calls share one in-flight run, and the next call starts a new run', async () => {
   let runs = 0;
@@ -47,4 +47,13 @@ test('a synchronously throwing task does not wedge later runs', async () => {
   await refresh();
   await refresh();
   assert.deepEqual([n, errors], [2, ['sync']]);
+});
+
+test('isStale treats a missing timestamp as stale and compares age against the window', () => {
+  const now = Date.now();
+  assert.equal(isStale(null, now, 120_000), true);
+  assert.equal(isStale(new Date(now), now, 120_000), false);
+  assert.equal(isStale(new Date(now - 119_000), now, 120_000), false);
+  assert.equal(isStale(new Date(now - 120_000), now, 120_000), true);
+  assert.equal(isStale(new Date(now - 121_000), now, 120_000), true);
 });

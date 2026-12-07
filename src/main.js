@@ -6,7 +6,7 @@ import { groupBy } from './lib/group-by.js';
 import { SafeHtml, raw } from './lib/html.js';
 import { fetchJson } from './lib/http.js';
 import { readPref, writePref } from './lib/prefs.js';
-import { createRefresher } from './lib/refresher.js';
+import { createRefresher, isStale } from './lib/refresher.js';
 import { checkServices } from './core/check-service.js';
 import { filterComponents } from './core/components.js';
 import { buildMarkers, nearestMarker, parsePopCode } from './core/map.js';
@@ -918,4 +918,28 @@ search.value = state.query;
 renderAll();
 selectTab(tabFromHash(location.hash));
 refresh();
-setInterval(refresh, REFRESH_INTERVAL_MS);
+
+/** Whether a timed refresh was skipped because the tab was hidden. */
+let missedTick = false;
+
+/** A timed refresh: skipped while the tab is hidden, and silent like every timed refresh. */
+function tickRefresh() {
+  if (document.visibilityState === 'hidden') {
+    missedTick = true;
+    return;
+  }
+  refresh();
+}
+
+let refreshTimer = setInterval(tickRefresh, REFRESH_INTERVAL_MS);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  if (!missedTick && !isStale(state.updatedAt, Date.now(), REFRESH_INTERVAL_MS)) return;
+  missedTick = false;
+  // Restart the interval so the next timed refresh is a full interval away,
+  // never seconds after the refresh triggered by coming back to the tab.
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(tickRefresh, REFRESH_INTERVAL_MS);
+  refresh();
+});
