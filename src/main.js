@@ -104,6 +104,10 @@ function focusKey(element) {
   if (element.tagName === 'SUMMARY' && parent?.dataset.disclosure !== undefined) {
     return `[data-disclosure="${CSS.escape(parent.dataset.disclosure)}"] > summary`;
   }
+  const card = /** @type {HTMLElement | null} */ (element.closest('[data-disclosure]'));
+  if (element.hasAttribute('data-service-link') && card) {
+    return `[data-disclosure="${CSS.escape(String(card.dataset.disclosure))}"] [data-service-link]`;
+  }
   const action = element.getAttribute('data-action');
   if (action === null) return null;
   const owner = /** @type {HTMLElement | null} */ (element.closest('[data-incidents-for]'));
@@ -116,7 +120,8 @@ function focusKey(element) {
 /**
  * Writes rendered markup into a region. Only `SafeHtml` is accepted, so a raw string
  * can never reach `innerHTML` by mistake. When focus was inside the region, it moves to
- * the same control in the new markup, or else to `fallback`, never to <body>.
+ * the same control in the new markup, or else to `fallback`, never to <body>. Restoring
+ * focus never scrolls: a refresh must not move the page under the visitor.
  * @param {HTMLElement} region
  * @param {SafeHtml} markup
  * @param {HTMLElement | null} [fallback]
@@ -129,7 +134,7 @@ function replaceHtml(region, markup, fallback = null) {
   region.innerHTML = String(markup);
   if (!hadFocus) return;
   const again = key === null ? null : /** @type {HTMLElement | null} */ (region.querySelector(key));
-  (again ?? fallback)?.focus();
+  (again ?? fallback)?.focus({ preventScroll: true });
 }
 
 /**

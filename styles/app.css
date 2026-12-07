@@ -761,6 +761,12 @@ kbd {
   padding: 14px 16px;
 }
 
+/* The card clips its content to the rounded corners, so draw the ring inside. */
+.service-head:focus-visible {
+  outline-offset: -3px;
+  border-radius: 11px;
+}
+
 .service-head .badge {
   margin-left: auto;
 }

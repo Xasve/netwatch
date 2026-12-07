@@ -59,7 +59,7 @@ export function renderServiceCard(
   </summary>
   <div class="service-body">
     <p class="service-detail">${result.detailKey ? t(result.detailKey) : result.detail}</p>
-    <a class="service-link" href="${service.link}" target="_blank" rel="noopener noreferrer">${t(service.linkLabel ?? 'link.statusPage')}</a>
+    <a class="service-link" data-service-link href="${service.link}" target="_blank" rel="noopener noreferrer">${t(service.linkLabel ?? 'link.statusPage')}</a>
     ${
       service.kind === 'statuspage'
         ? html`<div class="service-incidents" data-incidents-for="${service.id}">${renderServiceIncidents(incidents.get(service.id), { t, locale, timeZone })}</div>`
