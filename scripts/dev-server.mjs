@@ -26,10 +26,11 @@ const server = createServer(async (req, res) => {
     res.end(`${status}\n`);
   };
 
-  const { pathname } = new URL(req.url, 'http://localhost');
+  // A request target such as "//[" is not a valid URL; parsing it outside the try would
+  // crash the server.
   let p;
   try {
-    p = decodeURIComponent(pathname);
+    p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   } catch {
     return send(400);
   }
