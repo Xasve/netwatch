@@ -10,9 +10,13 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded without blocking: if Google Fonts is slow or blocked, the page still shows
+         and checks status in the system fonts, then swaps the fonts in when they arrive. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Host+Grotesk:wght@400;500&display=swap"
       rel="stylesheet"
+      media="print"
+      onload="this.media = 'all'"
     />
     <script>
       // Sets the theme before the first paint so there is no flash.
