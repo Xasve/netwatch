@@ -1,0 +1,31 @@
+name: Add a service
+description: Suggest a service to monitor
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can also add the service yourself: the README's "Adding a service" section shows how.
+  - type: input
+    id: service_name
+    attributes:
+      label: Service name
+      placeholder: Bluesky
+    validations:
+      required: true
+  - type: input
+    id: status_page
+    attributes:
+      label: Official status page
+      description: The page people check when the service is down, or its website if it has none.
+      placeholder: https://status.example.com
+    validations:
+      required: true
+  - type: input
+    id: statuspage_api
+    attributes:
+      label: Statuspage API, if it has one
+      description: Many status pages answer at /api/v2/status.json. If yours returns JSON there, paste the URL. Without one, NetWatch can only check that the site answers.
+      placeholder: https://status.example.com/api/v2/status.json
+    validations:
+      required: false

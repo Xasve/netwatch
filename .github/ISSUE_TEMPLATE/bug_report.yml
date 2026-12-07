@@ -1,0 +1,35 @@
+name: Bug report
+description: Something on the page is wrong or broken
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. If a service shows the wrong status, check its official status page first: NetWatch only repeats what the provider's API says. Security problems go to a private report instead, as SECURITY.md explains.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: For example, Firefox 140 on Windows 11, or Safari on an iPhone.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do? A link to the view helps, since the filter and search are in the URL.
+      placeholder: |
+        1. Open the Cloudflare tab
+        2. Filter by Degraded
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Screenshots and messages from the browser console are welcome.

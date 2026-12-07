@@ -1,6 +1,25 @@
 {
   "name": "netwatch",
   "private": true,
+  "description": "Is it down, or is it just you? Cloudflare status with a live data center map, plus 28 games and web services, on one static page.",
+  "keywords": [
+    "status-page",
+    "status-dashboard",
+    "cloudflare",
+    "statuspage",
+    "uptime",
+    "outage",
+    "vanilla-js",
+    "github-pages"
+  ],
+  "homepage": "https://xasve.github.io/netwatch",
+  "bugs": "https://github.com/Xasve/netwatch/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Xasve/netwatch.git"
+  },
+  "license": "MIT",
+  "author": "Xasve",
   "type": "module",
   "engines": {
     "node": "^22.13.0 || >=24"
