@@ -66,3 +66,15 @@ test('X is probed through api.x.com, which has no same-origin CORP header', () =
   const x = [...GAMES, ...WEB_SERVICES].find((s) => s.name === 'X (Twitter)');
   assert.deepEqual([x.kind, x.probeUrl], ['probe', 'https://api.x.com/']);
 });
+test('Reddit uses its Statuspage API', () => {
+  const reddit = all.find((s) => s.id === 'reddit');
+  assert.deepEqual(
+    [reddit?.category, reddit?.kind, reddit?.api, reddit?.link],
+    [
+      'Communication',
+      'statuspage',
+      'https://www.redditstatus.com/api/v2/status.json',
+      'https://www.redditstatus.com',
+    ],
+  );
+});
