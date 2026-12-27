@@ -1,6 +1,6 @@
 # NetWatch
 
-**¿Se cayó, o es solo tu conexión?** NetWatch reúne en una sola página el estado de Cloudflare, un mapa en vivo de sus centros de datos y el estado de 28 juegos y servicios web. Es un sitio estático sin backend, y nunca marca un servicio como operativo si su propia API de estado no lo dice.
+**¿Se cayó, o es solo tu conexión?** NetWatch reúne en una sola página el estado de Cloudflare, un mapa en vivo de sus centros de datos y el estado de 29 juegos y servicios web. Es un sitio estático sin backend, y nunca marca un servicio como operativo si su propia API de estado no lo dice.
 
 Pruébalo en **[xasve.github.io/netwatch](https://xasve.github.io/netwatch)**. Prefer English? [Read the README in English](README.md).
 
@@ -19,7 +19,7 @@ Pruébalo en **[xasve.github.io/netwatch](https://xasve.github.io/netwatch)**. P
 
 - **Cloudflare en detalle.** El estado general, los incidentes activos y el mantenimiento programado, y luego cada componente agrupado por región. Filtra por estado o busca por ciudad o código de aeropuerto. El filtro y la búsqueda quedan en la URL, así que puedes compartir una vista: `?status=degraded&q=paris`.
 - **Un mapa en vivo.** Más de 300 centros de datos de Cloudflare, cada uno dibujado con su estado actual. Pasa el cursor o toca uno para ver el detalle. Al filtrar o buscar, el mapa atenúa todo lo que no coincide.
-- **Juegos y servicios web.** 28 servicios en dos pestañas: Epic Games, PlayStation Network, Steam, GitHub, Discord, ChatGPT, Claude, Netflix, AWS y más.
+- **Juegos y servicios web.** 29 servicios en dos pestañas: Epic Games, PlayStation Network, Steam, GitHub, Discord, ChatGPT, Claude, Netflix, AWS y más.
 - **Honesto con lo que sabe.** Solo una API de estado real puede marcar un servicio como "Operativo". Para un servicio sin API, NetWatch comprueba que el sitio responda y muestra "Responde", que cuenta como sin verificar.
 - **Rápido de usar.** Ctrl+K (o ⌘K) te lleva a cualquier servicio o centro de datos. Está en español o inglés, en modo claro u oscuro, sigue la configuración de tu sistema y recuerda lo que elijas.
 - **Nada que instalar.** HTML, CSS y módulos de JavaScript: sin framework, sin paso de build, sin dependencias en ejecución, sin backend y sin analítica. Se actualiza cada 2 minutos.
@@ -52,7 +52,7 @@ Los atajos de una sola tecla nunca se activan mientras escribes en un campo, y p
 
 ## Cómo se determina el estado
 
-NetWatch consulta la API pública de estado de cada servicio cuando existe. Cloudflare y otros cinco servicios usan [Statuspage](https://www.atlassian.com/software/statuspage), que responde directamente al navegador. Los demás servicios no tienen una API de Statuspage, así que NetWatch envía una sonda: una petición que solo puede decir si el sitio respondió.
+NetWatch consulta la API pública de estado de cada servicio cuando existe. Cloudflare y otros seis servicios usan [Statuspage](https://www.atlassian.com/software/statuspage), que responde directamente al navegador. Los demás servicios no tienen una API de Statuspage, así que NetWatch envía una sonda: una petición que solo puede decir si el sitio respondió.
 
 | Estado            | Cuándo                                                                                | Cuenta como   |
 | ----------------- | ------------------------------------------------------------------------------------- | ------------- |

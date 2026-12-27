@@ -235,6 +235,14 @@ export const WEB_SERVICES = [
     probeUrl: 'https://api.x.com/',
     link: 'https://help.x.com/en/using-x/x-is-down',
   },
+  {
+    id: 'reddit',
+    name: 'Reddit',
+    category: 'Communication',
+    kind: 'statuspage',
+    api: 'https://www.redditstatus.com/api/v2/status.json',
+    link: 'https://www.redditstatus.com',
+  },
   // Cloud
   {
     id: 'aws',

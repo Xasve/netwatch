@@ -1,6 +1,6 @@
 # NetWatch
 
-**Is it down, or is it just you?** NetWatch puts Cloudflare's status, a live map of its data centers and the status of 28 games and web services on one page. It is a static site with no backend, and it never calls a service operational unless that service's own status API says so.
+**Is it down, or is it just you?** NetWatch puts Cloudflare's status, a live map of its data centers and the status of 29 games and web services on one page. It is a static site with no backend, and it never calls a service operational unless that service's own status API says so.
 
 Try it at **[xasve.github.io/netwatch](https://xasve.github.io/netwatch)**. ¿Prefieres español? [Lee el README en español](README.es.md).
 
@@ -19,7 +19,7 @@ Try it at **[xasve.github.io/netwatch](https://xasve.github.io/netwatch)**. ¿Pr
 
 - **Cloudflare in detail.** The overall status, active incidents and scheduled maintenance, then every component grouped by region. Filter by status or search by city or airport code. The filter and the search live in the URL, so a view can be shared: `?status=degraded&q=paris`.
 - **A live map.** More than 300 Cloudflare data centers, each drawn in its current status. Hover or tap one for details. When you filter or search, the map dims everything that does not match.
-- **Games and web services.** 28 services in two tabs: Epic Games, PlayStation Network, Steam, GitHub, Discord, ChatGPT, Claude, Netflix, AWS and more.
+- **Games and web services.** 29 services in two tabs: Epic Games, PlayStation Network, Steam, GitHub, Discord, ChatGPT, Claude, Netflix, AWS and more.
 - **Honest about what it knows.** Only a real status API can mark a service "Operational". For a service without one, NetWatch checks that the site answers and shows "Reachable", which it counts as not verified.
 - **Quick to use.** Ctrl+K (or ⌘K) jumps to any service or data center. It reads in English or Spanish, light or dark, follows your system and remembers your choice.
 - **Nothing to run.** Plain HTML, CSS and JavaScript modules: no framework, no build step, no runtime dependencies, no backend and no analytics. It refreshes every 2 minutes.
@@ -52,7 +52,7 @@ The single-key shortcuts never fire while you type in a field, and you can turn 
 
 ## How status is determined
 
-NetWatch asks each service's public status API when there is one. Cloudflare and five other services use [Statuspage](https://www.atlassian.com/software/statuspage), which answers browsers directly. The other services have no Statuspage API, so NetWatch sends a probe: a request that can only tell whether the site answered at all.
+NetWatch asks each service's public status API when there is one. Cloudflare and six other services use [Statuspage](https://www.atlassian.com/software/statuspage), which answers browsers directly. The other services have no Statuspage API, so NetWatch sends a probe: a request that can only tell whether the site answered at all.
 
 | Status          | When                                                                             | Counted as   |
 | --------------- | -------------------------------------------------------------------------------- | ------------ |
